@@ -1,0 +1,23 @@
+#include <stdio.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "driver/adc.h"
+
+// Pin seleccionado en la herramienta: GPIO {{ pin }}
+// Resolución seleccionada: {{ resolution_bits }} bits
+// Atenuación seleccionada: {{ attenuation }}
+// Esta plantilla usa API legacy de ADC para mantener el ejemplo breve y didáctico.
+
+#define ADC_CHANNEL_SELECTED {{ adc_channel_macro }}
+
+void app_main(void)
+{
+    adc1_config_width(ADC_WIDTH_BIT_{{ resolution_bits }});
+    adc1_config_channel_atten(ADC_CHANNEL_SELECTED, {{ attenuation }});
+
+    while (1) {
+        int raw_value = adc1_get_raw(ADC_CHANNEL_SELECTED);
+        printf("Lectura ADC: %d\n", raw_value);
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+}

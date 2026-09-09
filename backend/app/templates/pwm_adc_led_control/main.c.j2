@@ -1,0 +1,52 @@
+#include <stdio.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "driver/adc.h"
+#include "driver/ledc.h"
+
+#define ADC_CHANNEL_SELECTED {{ adc_channel_macro }}
+#define ADC_MAX_VALUE ((1U << {{ adc_resolution_bits }}) - 1U)
+#define PWM_GPIO GPIO_NUM_{{ pwm_pin }}
+#define PWM_FREQUENCY_HZ {{ frequency_hz }}
+#define PWM_RESOLUTION LEDC_TIMER_{{ pwm_resolution_bits }}_BIT
+#define PWM_MAX_DUTY ((1U << {{ pwm_resolution_bits }}) - 1U)
+
+static uint32_t map_adc_to_pwm(int adc_raw)
+{
+    return ((uint32_t)adc_raw * PWM_MAX_DUTY) / ADC_MAX_VALUE;
+}
+
+void app_main(void)
+{
+    adc1_config_width(ADC_WIDTH_BIT_{{ adc_resolution_bits }});
+    adc1_config_channel_atten(ADC_CHANNEL_SELECTED, {{ adc_attenuation }});
+
+    ledc_timer_config_t ledc_timer = {
+        .speed_mode = LEDC_LOW_SPEED_MODE,
+        .timer_num = LEDC_TIMER_0,
+        .duty_resolution = PWM_RESOLUTION,
+        .freq_hz = PWM_FREQUENCY_HZ,
+        .clk_cfg = LEDC_AUTO_CLK
+    };
+    ledc_timer_config(&ledc_timer);
+
+    ledc_channel_config_t ledc_channel = {
+        .speed_mode = LEDC_LOW_SPEED_MODE,
+        .channel = LEDC_CHANNEL_0,
+        .timer_sel = LEDC_TIMER_0,
+        .intr_type = LEDC_INTR_DISABLE,
+        .gpio_num = PWM_GPIO,
+        .duty = 0,
+        .hpoint = 0
+    };
+    ledc_channel_config(&ledc_channel);
+
+    while (1) {
+        int adc_raw = adc1_get_raw(ADC_CHANNEL_SELECTED);
+        uint32_t pwm_duty = map_adc_to_pwm(adc_raw);
+        ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, pwm_duty);
+        ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+        printf("ADC: %d, PWM duty raw: %lu\n", adc_raw, (unsigned long)pwm_duty);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+}

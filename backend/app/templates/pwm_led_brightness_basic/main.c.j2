@@ -1,0 +1,43 @@
+#include <stdio.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "driver/ledc.h"
+
+#define PWM_GPIO GPIO_NUM_{{ pin }}
+#define PWM_FREQUENCY_HZ {{ frequency_hz }}
+#define PWM_RESOLUTION LEDC_TIMER_{{ resolution_bits }}_BIT
+#define DUTY_PERCENT {{ duty_percent }}
+
+static uint32_t calculate_duty(void)
+{
+    uint32_t max_duty = (1 << {{ resolution_bits }}) - 1;
+    return (max_duty * DUTY_PERCENT) / 100;
+}
+
+void app_main(void)
+{
+    ledc_timer_config_t ledc_timer = {
+        .speed_mode = LEDC_LOW_SPEED_MODE,
+        .timer_num = LEDC_TIMER_0,
+        .duty_resolution = PWM_RESOLUTION,
+        .freq_hz = PWM_FREQUENCY_HZ,
+        .clk_cfg = LEDC_AUTO_CLK
+    };
+    ledc_timer_config(&ledc_timer);
+
+    ledc_channel_config_t ledc_channel = {
+        .speed_mode = LEDC_LOW_SPEED_MODE,
+        .channel = LEDC_CHANNEL_0,
+        .timer_sel = LEDC_TIMER_0,
+        .intr_type = LEDC_INTR_DISABLE,
+        .gpio_num = PWM_GPIO,
+        .duty = calculate_duty(),
+        .hpoint = 0
+    };
+    ledc_channel_config(&ledc_channel);
+
+    while (1) {
+        printf("PWM activo en GPIO {{ pin }} con duty {{ duty_percent }}%%\n");
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}

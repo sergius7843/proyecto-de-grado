@@ -1,0 +1,466 @@
+[
+  {
+    "id": "PIN_NOT_ADC_COMPATIBLE",
+    "trigger_codes": ["PIN_NOT_ADC_COMPATIBLE"],
+    "related_concepts": ["ADC", "pin compatible", "señal analógica"],
+    "base_response": "Ese pin no tiene capacidad ADC. Para leer una señal analógica necesitas un GPIO conectado a un canal ADC del ESP32.",
+    "suggested_actions": ["Abre el filtro ADC del pinout", "Prueba con GPIO 34, GPIO 35, GPIO 32 o GPIO 33"],
+    "can_use_llm_rewrite": true
+  },
+  {
+    "id": "ADC2_NOT_SUPPORTED",
+    "trigger_codes": ["ADC2_NOT_SUPPORTED"],
+    "trigger_fields": ["pin", "adc_pin"],
+    "related_concepts": ["ADC1", "ADC2", "práctica guiada"],
+    "base_response": "ADC2 existe en el ESP32, pero no se utiliza en las prácticas de esta versión. Selecciona un pin ADC1.",
+    "suggested_actions": ["Prueba con GPIO 32, GPIO 33, GPIO 34 o GPIO 35"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "PIN_NOT_PWM_COMPATIBLE",
+    "trigger_codes": ["PIN_NOT_PWM_COMPATIBLE"],
+    "related_concepts": ["PWM", "salida digital", "pin solo entrada"],
+    "base_response": "Ese pin no puede usarse como salida PWM. Una señal PWM necesita que el pin pueda funcionar como salida para controlar el LED.",
+    "suggested_actions": ["Selecciona un pin PWM compatible", "Prueba con GPIO 18, GPIO 19, GPIO 21, GPIO 22 o GPIO 23"],
+    "can_use_llm_rewrite": true
+  },
+  {
+    "id": "PIN_INPUT_ONLY_FOR_OUTPUT",
+    "trigger_codes": ["PIN_INPUT_ONLY_FOR_OUTPUT"],
+    "related_concepts": ["GPIO", "salida digital", "pin solo entrada"],
+    "base_response": "El pin seleccionado es de solo entrada. Puede leer señales, pero no puede controlar un LED como salida.",
+    "suggested_actions": ["Selecciona un pin con capacidad de salida", "Revisa el filtro GPIO del pinout"],
+    "can_use_llm_rewrite": true
+  },
+  {
+    "id": "PIN_BOOT_SENSITIVE_WARNING",
+    "trigger_codes": ["BOOT_SENSITIVE_PIN"],
+    "related_concepts": ["ESP32", "arranque", "pin sensible"],
+    "base_response": "Ese pin puede influir en el arranque del ESP32. Puede funcionar, pero conviene usarlo con cuidado en prácticas iniciales.",
+    "suggested_actions": ["Si estás empezando, elige GPIO 18 o GPIO 23", "Revisa la advertencia del pinout"],
+    "can_use_llm_rewrite": true
+  },
+  {
+    "id": "PIN_ADC2_WIFI_WARNING",
+    "trigger_codes": ["ADC2_WIFI_WARNING"],
+    "related_concepts": ["ADC2", "WiFi", "ESP32"],
+    "base_response": "Ese pin pertenece a ADC2. En el ESP32, ADC2 puede tener conflicto si el programa usa WiFi.",
+    "suggested_actions": ["Para lectura analógica inicial, prefiere pines ADC1 como GPIO 32, 33, 34 o 35"],
+    "can_use_llm_rewrite": true
+  },
+  {
+    "id": "UART0_WARNING",
+    "trigger_codes": ["UART0_WARNING"],
+    "related_concepts": ["UART0", "programación", "monitor serial"],
+    "base_response": "Ese pin comparte función con UART0, usado para programación o monitor serial. Puede interferir con la comunicación de la placa.",
+    "suggested_actions": ["Evita GPIO 1 y GPIO 3 en prácticas iniciales"],
+    "can_use_llm_rewrite": true
+  },
+  {
+    "id": "DUTY_OUT_OF_RANGE",
+    "trigger_codes": ["VALUE_OUT_OF_RANGE"],
+    "trigger_fields": ["duty_percent"],
+    "related_concepts": ["PWM", "duty cycle", "rango"],
+    "base_response": "El duty cycle debe mantenerse dentro del rango permitido. En esta práctica se usa de 0% a 100%.",
+    "suggested_actions": ["Ajusta el control de duty dentro del rango permitido"],
+    "can_use_llm_rewrite": true
+  },
+  {
+    "id": "FREQUENCY_OUT_OF_RANGE",
+    "trigger_codes": ["VALUE_OUT_OF_RANGE"],
+    "trigger_fields": ["frequency_hz"],
+    "related_concepts": ["PWM", "frecuencia", "rango"],
+    "base_response": "La frecuencia debe estar dentro del rango definido para la práctica. Un valor fuera de rango puede confundir la observación de la señal.",
+    "suggested_actions": ["Usa el control de frecuencia dentro del rango permitido"],
+    "can_use_llm_rewrite": true
+  },
+  {
+    "id": "RESOLUTION_NOT_ALLOWED",
+    "trigger_codes": ["VALUE_NOT_ALLOWED"],
+    "trigger_fields": ["resolution_bits", "adc_resolution_bits", "pwm_resolution_bits"],
+    "related_concepts": ["resolución", "ADC", "PWM"],
+    "base_response": "La resolución seleccionada no pertenece a las opciones permitidas en esta práctica guiada.",
+    "suggested_actions": ["Elige una resolución de la lista visible"],
+    "can_use_llm_rewrite": true
+  },
+  {
+    "id": "PWM_IS_NOT_ANALOG",
+    "trigger_phrases": ["pwm analógica", "pwm analogica", "pwm es analógica", "pwm es analogica", "voltaje analógico pwm"],
+    "related_concepts": ["PWM", "señal digital", "duty cycle"],
+    "base_response": "PWM no entrega un voltaje analógico continuo. Es una señal digital que cambia rápido entre HIGH y LOW; el duty cycle cambia cuánto tiempo permanece en HIGH.",
+    "suggested_actions": ["Observa la visualización PWM", "Compara duty 25%, 50% y 75%"],
+    "can_use_llm_rewrite": true
+  },
+  {
+    "id": "ADC_READING_IS_NOT_VOLTAGE_DIRECTLY",
+    "trigger_phrases": ["valor adc es voltaje", "lectura adc voltaje", "adc mide voltaje"],
+    "related_concepts": ["ADC", "resolución", "conversión"],
+    "base_response": "La lectura ADC no es el voltaje escrito directamente. Es un número que aproxima el voltaje según la resolución configurada.",
+    "suggested_actions": ["Mueve el visual analógico y observa cómo cambia el número"],
+    "can_use_llm_rewrite": true
+  },
+  {
+    "id": "INPUT_PULLUP_INVERTS_BUTTON_LOGIC",
+    "trigger_phrases": ["input_pullup", "pullup", "botón invertido", "boton invertido"],
+    "related_concepts": ["GPIO", "INPUT_PULLUP", "lógica inversa"],
+    "base_response": "Con INPUT_PULLUP, la entrada suele leer HIGH cuando el botón está suelto y LOW cuando se presiona, porque el botón puede cerrar el camino hacia GND.",
+    "suggested_actions": ["Compara botón suelto y botón presionado", "Revisa GPIO G3"],
+    "can_use_llm_rewrite": true
+  },
+  {
+    "id": "G1-M1",
+    "trigger_phrases": ["todos los gpio hacen cualquier función", "todos los pines pueden hacer cualquier función", "gpio sirve para todo"],
+    "trigger_recent_errors": ["G1-M1"],
+    "related_concepts": ["GPIO", "capacidad del pin", "restricción"],
+    "base_response": "GPIO significa propósito general, pero no que todos los pines físicos hagan cualquier función. Revisa en el pinout si el pin admite entrada o salida y si tiene una restricción para la práctica.",
+    "suggested_actions": ["Consultar el pin en la placa", "Seleccionar una capacidad relevante"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "G1-M2",
+    "trigger_phrases": ["entrada o salida depende del componente", "el led siempre es salida", "el pulsador siempre es entrada"],
+    "trigger_recent_errors": ["G1-M2"],
+    "related_concepts": ["entrada GPIO", "salida GPIO", "dirección de información"],
+    "base_response": "Decide el modo desde la función del ESP32: si recibe información del circuito usa una entrada; si envía una señal para controlar un componente usa una salida.",
+    "suggested_actions": ["Seguir la flecha de información", "Comparar LED y pulsador"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "G1-M3",
+    "trigger_phrases": ["entrada es corriente entrando", "salida es corriente saliendo"],
+    "trigger_recent_errors": ["G1-M3"],
+    "related_concepts": ["dirección lógica", "señal digital", "microcontrolador"],
+    "base_response": "En G1, entrada y salida describen la dirección lógica de la señal o información respecto al microcontrolador, no una definición basada solamente en el sentido de la corriente.",
+    "suggested_actions": ["Observar las flechas respecto al ESP32"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "G2-M1",
+    "trigger_phrases": ["high siempre enciende", "high significa encendido", "high es encendido"],
+    "trigger_recent_errors": ["G2-M1"],
+    "related_concepts": ["HIGH", "efecto físico", "tipo de conexión"],
+    "base_response": "HIGH es un estado lógico, no una orden universal de encendido. Como pista, identifica primero si la conexión mostrada es activa en HIGH o activa en LOW.",
+    "suggested_actions": ["Comparar los circuitos A y B", "Registrar otra predicción"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "G2-M2",
+    "trigger_phrases": ["low no hace nada", "low significa nada", "low siempre apaga"],
+    "trigger_recent_errors": ["G2-M2"],
+    "related_concepts": ["LOW", "estado lógico", "activo en LOW"],
+    "base_response": "LOW es un estado lógico válido y puede ser precisamente el que active un circuito. Observa el tipo de conexión antes de deducir el estado del LED.",
+    "suggested_actions": ["Probar la conexión activa en LOW"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "G2-M3",
+    "trigger_phrases": ["depende solo del código", "el código decide si enciende", "el codigo decide si enciende"],
+    "trigger_recent_errors": ["G2-M3"],
+    "related_concepts": ["código", "configuración GPIO", "conexión física"],
+    "base_response": "El código establece HIGH o LOW, pero el resultado físico depende también de la configuración del GPIO y de la conexión del componente.",
+    "suggested_actions": ["Relacionar la línea de código con el circuito"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "G3-M1",
+    "trigger_phrases": ["si no recibe nada lee low", "entrada abierta siempre low", "sin conectar lee low"],
+    "trigger_recent_errors": ["G3-M1"],
+    "related_concepts": ["entrada flotante", "estado no garantizado", "polarización"],
+    "base_response": "Una entrada sin referencia puede quedar flotante: no tiene garantizado LOW ni HIGH. Revisa qué polarización mantiene un estado conocido cuando el pulsador está abierto.",
+    "suggested_actions": ["Comparar ninguna polarización con pull-up"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "G3-M2",
+    "trigger_phrases": ["pull-up convierte en salida", "pullup convierte en salida", "pull-up es salida high"],
+    "trigger_recent_errors": ["G3-M2"],
+    "related_concepts": ["INPUT_PULLUP", "entrada GPIO", "estado por defecto"],
+    "base_response": "Pull-up no convierte el GPIO en salida. El pin continúa configurado como entrada y la polarización establece HIGH como estado de reposo.",
+    "suggested_actions": ["Observar GPIO_MODE_INPUT en el código"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "G3-M3",
+    "trigger_phrases": ["low al presionar está mal", "presionar lee low es un error", "pulsador invertido está mal"],
+    "trigger_recent_errors": ["G3-M3"],
+    "related_concepts": ["INPUT_PULLUP", "GND", "lógica de pulsador"],
+    "base_response": "Con INPUT_PULLUP, LOW al presionar es el comportamiento esperado cuando el pulsador conecta la entrada a GND. Libre se lee normalmente HIGH.",
+    "suggested_actions": ["Comparar libre y presionado"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "G3-M4",
+    "trigger_phrases": ["pull-up y pull-down son iguales", "pullup y pulldown son lo mismo", "pull up y pull down son iguales"],
+    "trigger_recent_errors": ["G3-M4"],
+    "related_concepts": ["pull-up", "pull-down", "estado de reposo"],
+    "base_response": "Ambas polarizaciones mantienen una entrada definida, pero no son iguales: pull-up establece normalmente HIGH y pull-down establece normalmente LOW.",
+    "suggested_actions": ["Alternar pull-up y pull-down en el explorador"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "S1-M1",
+    "trigger_phrases": ["digital siempre cambia", "digital tiene que estar cambiando", "si no cambia no es digital", "si permanece en high no es digital", "si permanece en low no es digital", "digital deja de ser digital si permanece en high", "digital deja de ser digital si permanece en low"],
+    "trigger_recent_errors": ["S1-M1"],
+    "related_concepts": ["señal digital", "estados discretos", "HIGH/LOW"],
+    "base_response": "Una señal sigue siendo digital aunque permanezca en HIGH o LOW durante un periodo; lo que la caracteriza son sus estados discretos, no que esté cambiando continuamente.",
+    "suggested_actions": ["Mantén la señal en HIGH y observa su representación", "Repite la predicción de S1"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "S1-M2",
+    "trigger_phrases": ["analógico significa cualquier valor numérico", "analogico significa cualquier valor numerico", "analógico no significa cualquier valor numérico", "analogico no significa cualquier valor numerico", "todo número es analógico", "todo numero es analogico"],
+    "trigger_recent_errors": ["S1-M2"],
+    "related_concepts": ["señal analógica", "magnitud física", "valores intermedios"],
+    "base_response": "Analógico no significa simplemente que aparezca un número. Describe una magnitud física que puede variar de forma continua dentro de un rango; un número mostrado puede ser una representación digital.",
+    "suggested_actions": ["Mueve el control de voltaje", "Compara la rampa analógica con los estados HIGH/LOW"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "S2-M1",
+    "trigger_phrases": ["analógica siempre va de 0 a 1023", "analogica siempre va de 0 a 1023", "señal analógica es 0 a 4095", "senal analogica es 0 a 4095"],
+    "trigger_recent_errors": ["S2-M1"],
+    "related_concepts": ["magnitud física", "resolución", "representación digital"],
+    "base_response": "La señal física se expresa como una magnitud, por ejemplo voltaje. El rango numérico obtenido depende de cómo se realiza la conversión digital y de su resolución.",
+    "suggested_actions": ["Compara el voltaje con el número del ejemplo", "Revisa la cadena señal física → ADC → valor digital"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "S2-M2",
+    "trigger_phrases": ["el número es la señal analógica", "el numero es la señal analogica", "el número leído es la señal analógica", "el numero leido es la señal analogica", "la lectura digital es la señal física", "la lectura digital es la senal fisica"],
+    "trigger_recent_errors": ["S2-M2"],
+    "related_concepts": ["señal física", "conversión ADC", "valor digital"],
+    "base_response": "El número que muestra el microcontrolador es una representación digital aproximada de la señal física, no la señal analógica en sí misma.",
+    "suggested_actions": ["Identifica el voltaje antes del ADC", "Identifica el valor digital después del ADC"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "A1-M1",
+    "trigger_phrases": ["adc devuelve el voltaje", "raw es voltaje", "lectura raw es voltaje"],
+    "trigger_recent_errors": ["A1-M1"],
+    "related_concepts": ["conversión ADC", "señal física", "lectura raw"],
+    "base_response": "El ADC no devuelve el voltaje directamente: convierte la entrada física en una lectura raw digital relacionada con ella.",
+    "suggested_actions": ["Comparar entrada y lectura", "Mover el potenciómetro virtual"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "A1-M2",
+    "trigger_phrases": ["0 a 4095 es la señal", "0–4095 es la señal", "rango raw es analógico"],
+    "trigger_recent_errors": ["A1-M2"],
+    "related_concepts": ["señal analógica", "representación digital", "lectura raw"],
+    "base_response": "El intervalo numérico pertenece a la representación digital. La señal analógica es la magnitud física variable presente antes de la conversión.",
+    "suggested_actions": ["Seguir la cadena entrada → ADC → lectura"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "A1-M3",
+    "trigger_phrases": ["se guarda sin conversión", "analógica se guarda directamente", "analogica se guarda directamente"],
+    "trigger_recent_errors": ["A1-M3"],
+    "related_concepts": ["conversión analógico-digital", "muestreo", "lectura"],
+    "base_response": "El microcontrolador obtiene un número después de convertir la entrada analógica; no guarda directamente la magnitud física como un valor fijo.",
+    "suggested_actions": ["Ordenar entrada, conversión y lectura"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "A2-M1",
+    "trigger_phrases": ["más resolución más voltaje", "mas resolucion mas voltaje", "más bits mayor voltaje"],
+    "trigger_recent_errors": ["A2-M1"],
+    "related_concepts": ["resolución ADC", "niveles digitales", "voltaje"],
+    "base_response": "Más resolución aporta más niveles digitales para representar el mismo intervalo; no aumenta el voltaje que entrega la fuente.",
+    "suggested_actions": ["Mantener la entrada y comparar bits"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "A2-M2",
+    "trigger_phrases": ["12 bits son 12 valores", "12 bits significa 12 niveles", "bits igual a valores"],
+    "trigger_recent_errors": ["A2-M2"],
+    "related_concepts": ["bits", "2^n", "niveles digitales"],
+    "base_response": "Una resolución de n bits permite 2^n niveles. Por ejemplo, 12 bits permiten 4096 niveles, numerados de 0 a 4095.",
+    "suggested_actions": ["Calcular 2^n", "Distinguir niveles y valor máximo"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "A2-M3",
+    "trigger_phrases": ["misma entrada mismo número", "lectura no cambia con resolución", "lectura no cambia con resolucion"],
+    "trigger_recent_errors": ["A2-M3"],
+    "related_concepts": ["escala digital", "entrada normalizada", "resolución"],
+    "base_response": "La entrada relativa puede mantenerse mientras cambia el número raw, porque cada resolución utiliza una escala digital diferente.",
+    "suggested_actions": ["Fijar la entrada y alternar 9 y 12 bits"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "A2-M4",
+    "trigger_phrases": ["0 a 4095 siempre", "4095 es universal", "todo adc llega a 4095"],
+    "trigger_recent_errors": ["A2-M4"],
+    "related_concepts": ["rango digital", "resolución", "valor máximo"],
+    "base_response": "0–4095 corresponde a 12 bits. El máximo digital es 2^n − 1 y cambia cuando cambia la resolución.",
+    "suggested_actions": ["Comparar la tabla de rangos"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "A3-M1",
+    "trigger_phrases": ["todos los gpio tienen adc", "cualquier gpio sirve para adc", "todo pin lee analógico"],
+    "trigger_recent_errors": ["A3-M1"],
+    "related_concepts": ["capacidad ADC", "GPIO", "pin compatible"],
+    "base_response": "No todos los GPIO están conectados a un convertidor ADC. Comprueba la capacidad del pin en el catálogo antes de usarlo para una lectura analógica.",
+    "suggested_actions": ["Consultar el pinout ADC1"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "A3-M2",
+    "trigger_phrases": ["gpio es igual al canal", "número gpio es número canal", "numero gpio es numero canal"],
+    "trigger_recent_errors": ["A3-M2"],
+    "related_concepts": ["GPIO", "canal ADC", "mapping"],
+    "base_response": "El GPIO identifica el pin de la placa y el canal identifica una entrada interna del ADC. Están asociados por el catálogo, pero sus números no tienen que coincidir.",
+    "suggested_actions": ["Observar GPIO → ADC1 → canal"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "A3-M3",
+    "trigger_phrases": ["solo entrada es inútil", "pin solo entrada no sirve", "input only no sirve"],
+    "trigger_recent_errors": ["A3-M3"],
+    "related_concepts": ["pin solo entrada", "lectura ADC", "GPIO34"],
+    "base_response": "Un pin solo entrada puede ser apropiado para ADC porque la medición recibe información. GPIO34 es un ejemplo válido cuando se usa su canal ADC1.",
+    "suggested_actions": ["Consultar GPIO34 en el pinout"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "A3-M4",
+    "trigger_phrases": ["adc2 sirve igual", "puedo usar adc2", "adc2 es seleccionable"],
+    "trigger_recent_errors": ["A3-M4"],
+    "related_concepts": ["ADC1", "ADC2", "alcance de práctica"],
+    "base_response": "ADC2 es una capacidad real del ESP32, pero las prácticas formales de este entorno aceptan únicamente ADC1. Selecciona un GPIO asociado a ADC1.",
+    "suggested_actions": ["Elegir un pin ADC1"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "P1-M1",
+    "trigger_phrases": ["pwm es analógica", "pwm es analogica", "pwm es voltaje continuo"],
+    "trigger_recent_errors": ["P1-M1"],
+    "related_concepts": ["PWM", "señal digital", "HIGH/LOW"],
+    "base_response": "PWM sigue siendo digital: el GPIO conmuta entre HIGH y LOW. El parámetro que cambia es cuánto dura cada estado dentro del ciclo.",
+    "suggested_actions": ["Observar los pulsos HIGH y LOW"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "P1-M2",
+    "trigger_phrases": ["50% es voltaje medio", "50 % es voltaje medio", "duty es voltaje intermedio"],
+    "trigger_recent_errors": ["P1-M2"],
+    "related_concepts": ["duty cycle", "proporción temporal", "HIGH/LOW"],
+    "base_response": "Un duty de 50 % no fija un tercer voltaje: mantiene HIGH aproximadamente la mitad de cada ciclo y LOW la otra mitad.",
+    "suggested_actions": ["Comparar duty de 25 %, 50 % y 75 %"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "P1-M3",
+    "trigger_phrases": ["duty es frecuencia", "duty y frecuencia son iguales", "duty son ciclos por segundo"],
+    "trigger_recent_errors": ["P1-M3"],
+    "related_concepts": ["duty cycle", "frecuencia"],
+    "base_response": "Duty indica la proporción de un ciclo que está en HIGH; frecuencia indica cuántos ciclos completos ocurren por segundo.",
+    "suggested_actions": ["Observar la anchura relativa del pulso"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "P2-M1",
+    "trigger_phrases": ["frecuencia cambia el porcentaje high", "duty y frecuencia significan lo mismo"],
+    "trigger_recent_errors": ["P2-M1"],
+    "related_concepts": ["duty cycle", "frecuencia", "ciclos por segundo"],
+    "base_response": "Duty controla la proporción HIGH; frecuencia controla la cantidad de ciclos por segundo. Pueden cambiarse de forma independiente.",
+    "suggested_actions": ["Mantener el duty y comparar dos frecuencias"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "P2-M2",
+    "trigger_phrases": ["más frecuencia más brillo", "mas frecuencia mas brillo", "frecuencia siempre aumenta brillo"],
+    "trigger_recent_errors": ["P2-M2"],
+    "related_concepts": ["frecuencia", "duty cycle", "brillo percibido"],
+    "base_response": "Una frecuencia mayor significa más ciclos por segundo; no garantiza mayor brillo. En esta práctica el duty se relaciona principalmente con el tiempo encendido y el brillo percibido.",
+    "suggested_actions": ["Comparar frecuencias con el mismo duty"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "P2-M3",
+    "trigger_phrases": ["más resolución más voltaje", "mas resolucion mas voltaje", "resolución aumenta brillo"],
+    "trigger_recent_errors": ["P2-M3"],
+    "related_concepts": ["resolución PWM", "pasos de duty"],
+    "base_response": "La resolución PWM añade pasos para representar el duty. No aumenta por sí sola el voltaje ni el brillo del LED.",
+    "suggested_actions": ["Comparar el duty raw a 8 y 10 bits"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "P2-M4",
+    "trigger_phrases": ["resolución son ciclos por segundo", "resolucion es frecuencia", "bits son hertz"],
+    "trigger_recent_errors": ["P2-M4"],
+    "related_concepts": ["resolución PWM", "frecuencia", "niveles"],
+    "base_response": "Resolución indica los pasos disponibles para duty: 8 bits ofrecen 256 niveles y 10 bits 1024. Los ciclos por segundo los indica la frecuencia.",
+    "suggested_actions": ["Comparar cantidad de niveles"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "P3-M1",
+    "trigger_phrases": ["adc genera pwm", "adc controla pwm directamente", "adc produce pwm"],
+    "trigger_recent_errors": ["P3-M1"],
+    "related_concepts": ["ADC", "adaptación", "PWM"],
+    "base_response": "El ADC produce una lectura digital. El programa adapta esa lectura y actualiza el periférico PWM; el ADC no genera PWM directamente.",
+    "suggested_actions": ["Seguir ADC → adaptación → PWM"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "P3-M2",
+    "trigger_phrases": ["potenciómetro genera pwm", "potenciometro produce pwm"],
+    "trigger_recent_errors": ["P3-M2"],
+    "related_concepts": ["potenciómetro", "entrada analógica", "PWM"],
+    "base_response": "El potenciómetro aporta una entrada analógica. El ESP32 la mide con ADC, la adapta y genera PWM en otro GPIO de salida.",
+    "suggested_actions": ["Identificar entrada y salida de la cadena"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "P3-M3",
+    "trigger_phrases": ["copiar raw como duty", "adc raw igual pwm raw", "no hace falta adaptar"],
+    "trigger_recent_errors": ["P3-M3"],
+    "related_concepts": ["adaptación de escala", "ADC raw", "PWM raw"],
+    "base_response": "Los rangos ADC y PWM pueden ser distintos. La adaptación conserva la posición relativa entre sus mínimos y máximos en lugar de copiar siempre el mismo entero.",
+    "suggested_actions": ["Comparar ambos máximos digitales"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "P3-M4",
+    "trigger_phrases": ["pwm convierte a analógica", "pwm convierte a analogica", "salida analógica real"],
+    "trigger_recent_errors": ["P3-M4"],
+    "related_concepts": ["PWM", "señal digital", "salida modulada"],
+    "base_response": "La salida PWM sigue conmutando entre LOW y HIGH. La integración usa una lectura ADC para decidir el duty, pero no crea una salida analógica continua.",
+    "suggested_actions": ["Observar la forma de onda PWM"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "PWM_FREQUENCY_RESOLUTION_INCOMPATIBLE",
+    "trigger_codes": ["PWM_FREQUENCY_RESOLUTION_INCOMPATIBLE"],
+    "related_concepts": ["PWM", "frecuencia", "resolución", "LEDC"],
+    "base_response": "Esa frecuencia y resolución no son compatibles con el límite validado del temporizador. Una resolución mayor necesita más pasos por ciclo y reduce la frecuencia máxima disponible.",
+    "suggested_actions": ["Reduce la frecuencia o la resolución y vuelve a validar"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "PINS_MUST_DIFFER",
+    "trigger_codes": ["PINS_MUST_DIFFER"],
+    "related_concepts": ["entrada ADC", "salida PWM", "GPIO"],
+    "base_response": "La práctica integrada necesita GPIO distintos: uno recibe la señal mediante ADC1 y otro entrega la salida PWM.",
+    "suggested_actions": ["Selecciona un GPIO diferente para la salida PWM"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "TUTOR_CANNOT_GENERATE_FREE_CODE",
+    "trigger_phrases": ["hazme código", "genera código", "programa completo", "escribe código"],
+    "related_concepts": ["plantillas", "generación controlada", "asistente"],
+    "base_response": "No genero código libre. El código de esta herramienta sale únicamente de plantillas preconfiguradas para que puedas relacionar parámetros con líneas concretas.",
+    "suggested_actions": ["Configura una práctica guiada", "Usa Generar vista previa"],
+    "can_use_llm_rewrite": false
+  },
+  {
+    "id": "OUT_OF_SCOPE_TOPIC",
+    "trigger_phrases": [],
+    "related_concepts": ["alcance", "docente", "ESP32"],
+    "base_response": "Puedo ayudarte principalmente con Señales, GPIO, ADC, PWM o la práctica actual. Si quieres, revisamos lo que estás trabajando ahora.",
+    "suggested_actions": ["Vuelve al módulo activo"],
+    "can_use_llm_rewrite": false
+  }
+]

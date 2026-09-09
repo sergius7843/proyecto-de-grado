@@ -1,0 +1,315 @@
+[
+  {
+    "id": "gpio_led_output_basic",
+    "peripheral": "gpio",
+    "level": "G1",
+    "title": "Encender y apagar un LED con GPIO",
+    "short_title": "LED con GPIO",
+    "objective": "Configurar un pin GPIO como salida digital para controlar el encendido o apagado de un LED.",
+    "description": "El estudiante selecciona un pin compatible como salida, elige un estado lógico inicial y observa cómo esa configuración aparece en el código ESP-IDF.",
+    "required_components": ["ESP32", "LED", "Resistencia 220 ohm", "Protoboard", "Cables dupont"],
+    "parameters": [
+      {
+        "id": "pin",
+        "label": "Pin GPIO de salida",
+        "type": "gpio_output_pin",
+        "required": true,
+        "default": 18,
+        "help_text": "Selecciona un pin que pueda funcionar como salida. Evita pines de solo entrada."
+      },
+      {
+        "id": "initial_state",
+        "label": "Estado inicial",
+        "type": "select",
+        "required": true,
+        "default": "HIGH",
+        "options": [
+          { "label": "HIGH", "value": "HIGH", "description": "Nivel lógico alto." },
+          { "label": "LOW", "value": "LOW", "description": "Nivel lógico bajo." }
+        ]
+      },
+      {
+        "id": "delay_ms",
+        "label": "Retardo de parpadeo en ms",
+        "type": "number",
+        "required": true,
+        "default": 1000,
+        "min": 100,
+        "max": 5000,
+        "step": 100
+      }
+    ],
+    "template_id": "gpio_led_output_basic",
+    "expected_result": "El LED cambia de estado según el valor lógico aplicado al pin configurado.",
+    "related_concepts": ["GPIO", "salida digital", "HIGH", "LOW", "LED"],
+    "tutor_hints": [
+      "Recuerda que un GPIO como salida envía un estado lógico.",
+      "Si el LED está conectado hacia GND, HIGH normalmente lo enciende."
+    ]
+  },
+  {
+    "id": "gpio_button_input_basic",
+    "peripheral": "gpio",
+    "level": "G1",
+    "title": "Leer un pulsador con GPIO",
+    "short_title": "Pulsador GPIO",
+    "objective": "Configurar un pin GPIO como entrada digital para leer el estado de un pulsador.",
+    "description": "El estudiante selecciona un pin compatible como entrada y elige el modo de lectura. La práctica refuerza la diferencia entre entrada y salida digital.",
+    "required_components": ["ESP32", "Pulsador", "Resistencia 10 kohm", "Protoboard", "Cables dupont"],
+    "parameters": [
+      {
+        "id": "pin",
+        "label": "Pin GPIO de entrada",
+        "type": "gpio_input_pin",
+        "required": true,
+        "default": 18,
+        "help_text": "Selecciona un pin que pueda leer señales digitales."
+      },
+      {
+        "id": "input_mode",
+        "label": "Modo de entrada",
+        "type": "select",
+        "required": true,
+        "default": "INPUT",
+        "options": [
+          { "label": "Entrada simple con resistencia externa", "value": "INPUT", "description": "La resistencia externa mantiene la entrada en un estado definido." }
+        ]
+      }
+    ],
+    "template_id": "gpio_button_input_basic",
+    "expected_result": "El monitor serial muestra el estado leído del pulsador.",
+    "related_concepts": ["GPIO", "entrada digital", "pulsador", "HIGH", "LOW"],
+    "tutor_hints": [
+      "El pulsador informa un estado al ESP32, por eso el GPIO se configura como entrada."
+    ]
+  },
+  {
+    "id": "gpio_button_input_pullup",
+    "peripheral": "gpio",
+    "level": "G3",
+    "title": "Leer un pulsador con INPUT_PULLUP",
+    "short_title": "Pulsador con INPUT_PULLUP",
+    "objective": "Configurar un GPIO como entrada con pull-up interna e interpretar HIGH en reposo y LOW al presionar.",
+    "description": "Reutiliza el pulsador de G1 con polarización interna. La configuración, la validación y el código muestran que el GPIO continúa funcionando como entrada.",
+    "required_components": ["ESP32", "Pulsador", "Protoboard", "Cables dupont"],
+    "parameters": [
+      {
+        "id": "pin",
+        "label": "Pin GPIO de entrada",
+        "type": "gpio_input_pin",
+        "required": true,
+        "default": 18,
+        "help_text": "Selecciona un pin con capacidad de entrada digital y sin una restricción relevante para la práctica."
+      },
+      {
+        "id": "input_mode",
+        "label": "Polarización de entrada",
+        "type": "select",
+        "required": true,
+        "default": "INPUT_PULLUP",
+        "options": [
+          { "label": "Entrada con pull-up interna", "value": "INPUT_PULLUP", "description": "Mantiene HIGH en reposo y permite leer LOW al conectar el pulsador a GND." }
+        ]
+      }
+    ],
+    "template_id": "gpio_button_input_basic",
+    "expected_result": "El pulsador libre se lee HIGH y, al presionarlo hacia GND, se lee LOW.",
+    "related_concepts": ["GPIO", "entrada digital", "pulsador", "INPUT_PULLUP", "HIGH", "LOW"],
+    "tutor_hints": [
+      "El GPIO sigue siendo una entrada; la pull-up define HIGH mientras el pulsador está libre.",
+      "Al presionar hacia GND, la lectura esperada es LOW."
+    ]
+  },
+  {
+    "id": "adc_potentiometer_read_basic",
+    "peripheral": "adc",
+    "level": "A3",
+    "title": "Leer un potenciómetro con ADC",
+    "short_title": "Potenciómetro ADC",
+    "objective": "Seleccionar un pin compatible con ADC y leer una señal analógica como valor digital.",
+    "description": "El estudiante configura una práctica donde la variación de voltaje de un potenciómetro se convierte en un valor digital leído por el ESP32.",
+    "required_components": ["ESP32", "Potenciómetro", "Protoboard", "Cables dupont"],
+    "parameters": [
+      {
+        "id": "pin",
+        "label": "Pin compatible con ADC",
+        "type": "adc_pin",
+        "required": true,
+        "default": 34,
+        "help_text": "No todos los GPIO pueden leer señales analógicas. Selecciona un pin marcado como ADC."
+      },
+      {
+        "id": "resolution_bits",
+        "label": "Resolución ADC",
+        "type": "select",
+        "required": true,
+        "default": 12,
+        "options": [
+          { "label": "9 bits", "value": 9 },
+          { "label": "10 bits", "value": 10 },
+          { "label": "11 bits", "value": 11 },
+          { "label": "12 bits", "value": 12 }
+        ]
+      },
+      {
+        "id": "attenuation",
+        "label": "Atenuación",
+        "type": "select",
+        "required": true,
+        "hidden": true,
+        "default": "ADC_ATTEN_DB_11",
+        "options": [
+          { "label": "0 dB", "value": "ADC_ATTEN_DB_0" },
+          { "label": "2.5 dB", "value": "ADC_ATTEN_DB_2_5" },
+          { "label": "6 dB", "value": "ADC_ATTEN_DB_6" },
+          { "label": "11 dB", "value": "ADC_ATTEN_DB_11" }
+        ]
+      }
+    ],
+    "template_id": "adc_potentiometer_read_basic",
+    "expected_result": "El valor leído cambia cuando se gira el potenciómetro.",
+    "related_concepts": ["ADC", "señal analógica", "resolución", "valor digital", "potenciómetro"],
+    "tutor_hints": [
+      "El ADC convierte una variación de voltaje en un número.",
+      "Una resolución de 12 bits permite representar el valor en un rango aproximado de 0 a 4095."
+    ]
+  },
+  {
+    "id": "pwm_led_brightness_basic",
+    "peripheral": "pwm",
+    "level": "P2",
+    "title": "Controlar el brillo de un LED con PWM",
+    "short_title": "Brillo PWM",
+    "objective": "Configurar una señal PWM mediante frecuencia, resolución y ciclo de trabajo para modificar el brillo percibido de un LED.",
+    "description": "El estudiante selecciona un pin compatible, define frecuencia, resolución y duty cycle. La práctica refuerza que PWM es una señal digital modulada, no una salida analógica continua.",
+    "required_components": ["ESP32", "LED", "Resistencia 220 ohm", "Protoboard", "Cables dupont"],
+    "parameters": [
+      {
+        "id": "pin",
+        "label": "Pin PWM",
+        "type": "pwm_pin",
+        "required": true,
+        "default": 18,
+        "help_text": "Selecciona un pin que pueda funcionar como salida PWM. Evita pines de solo entrada."
+      },
+      {
+        "id": "frequency_hz",
+        "label": "Frecuencia en Hz",
+        "type": "number",
+        "required": true,
+        "default": 5000,
+        "min": 100,
+        "max": 20000,
+        "step": 100
+      },
+      {
+        "id": "resolution_bits",
+        "label": "Resolución PWM",
+        "type": "select",
+        "required": true,
+        "default": 8,
+        "options": [
+          { "label": "8 bits", "value": 8 },
+          { "label": "10 bits", "value": 10 },
+          { "label": "12 bits", "value": 12 }
+        ]
+      },
+      {
+        "id": "duty_percent",
+        "label": "Ciclo de trabajo (%)",
+        "type": "number",
+        "required": true,
+        "default": 50,
+        "min": 0,
+        "max": 100,
+        "step": 5
+      }
+    ],
+    "template_id": "pwm_led_brightness_basic",
+    "expected_result": "El brillo percibido del LED cambia según el duty cycle configurado.",
+    "related_concepts": ["PWM", "LEDC", "frecuencia", "resolución", "duty cycle", "brillo"],
+    "tutor_hints": [
+      "PWM sigue siendo una señal digital, pero cambia el tiempo en HIGH dentro de cada ciclo.",
+      "Un mayor duty cycle produce más tiempo encendido y mayor brillo percibido."
+    ]
+  },
+  {
+    "id": "pwm_adc_led_control",
+    "peripheral": "pwm",
+    "level": "P3",
+    "title": "Controlar PWM desde un potenciómetro ADC",
+    "short_title": "ADC → PWM → LED",
+    "objective": "Validar una entrada ADC1 y una salida PWM, adaptar sus rangos y relacionar la posición del potenciómetro con el duty aplicado al LED.",
+    "description": "La práctica integra los periféricos ya estudiados: ADC obtiene una lectura de entrada, el programa adapta la escala y LEDC actualiza una salida PWM.",
+    "required_components": ["ESP32", "Potenciómetro", "LED", "Resistencia 220 ohm", "Protoboard", "Cables dupont"],
+    "parameters": [
+      {
+        "id": "adc_pin",
+        "label": "Pin de entrada ADC1",
+        "type": "adc_pin",
+        "required": true,
+        "default": 34,
+        "help_text": "Selecciona un GPIO asociado a ADC1. ADC2 permanece fuera del alcance formal."
+      },
+      {
+        "id": "pwm_pin",
+        "label": "Pin de salida PWM",
+        "type": "pwm_pin",
+        "required": true,
+        "default": 18,
+        "help_text": "Selecciona un GPIO capaz de funcionar como salida PWM."
+      },
+      {
+        "id": "adc_resolution_bits",
+        "label": "Resolución ADC",
+        "type": "select",
+        "required": true,
+        "default": 12,
+        "options": [
+          { "label": "9 bits", "value": 9 },
+          { "label": "10 bits", "value": 10 },
+          { "label": "11 bits", "value": 11 },
+          { "label": "12 bits", "value": 12 }
+        ]
+      },
+      {
+        "id": "frequency_hz",
+        "label": "Frecuencia PWM en Hz",
+        "type": "number",
+        "required": true,
+        "default": 5000,
+        "min": 100,
+        "max": 20000,
+        "step": 100
+      },
+      {
+        "id": "pwm_resolution_bits",
+        "label": "Resolución PWM",
+        "type": "select",
+        "required": true,
+        "default": 8,
+        "options": [
+          { "label": "8 bits", "value": 8 },
+          { "label": "10 bits", "value": 10 },
+          { "label": "12 bits", "value": 12 }
+        ]
+      },
+      {
+        "id": "adc_attenuation",
+        "label": "Atenuación ADC",
+        "type": "select",
+        "required": true,
+        "hidden": true,
+        "default": "ADC_ATTEN_DB_11",
+        "options": [{ "label": "11 dB", "value": "ADC_ATTEN_DB_11" }]
+      }
+    ],
+    "template_id": "pwm_adc_led_control",
+    "expected_result": "Al girar el potenciómetro cambia la lectura ADC, el duty PWM adaptado y el brillo percibido del LED.",
+    "related_concepts": ["ADC1", "lectura raw", "adaptación de escala", "PWM", "duty cycle", "LED"],
+    "tutor_hints": [
+      "Sigue la cadena entrada → ADC → adaptación → PWM → LED.",
+      "Los rangos ADC y PWM pueden ser distintos; el programa relaciona sus posiciones relativas."
+    ]
+  }
+]

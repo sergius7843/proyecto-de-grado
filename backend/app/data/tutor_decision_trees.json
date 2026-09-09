@@ -1,0 +1,42 @@
+{
+  "pwm_brightness": {
+    "intent": "concept_explanation",
+    "conditions": ["active_practice_id == pwm_led_brightness_basic", "message mentions brillo or duty"],
+    "response": "El brillo cambia porque el duty cycle modifica cuánto tiempo permanece la señal en HIGH dentro de cada ciclo. Más tiempo en HIGH produce mayor brillo percibido."
+  },
+  "pwm_p1_duty": {
+    "intent": "concept_explanation",
+    "conditions": ["active_module == pwm", "active_level == P1", "message mentions PWM or duty"],
+    "response": "PWM alterna HIGH y LOW; duty indica la proporción temporal en HIGH, no un voltaje analógico intermedio."
+  },
+  "pwm_p2_parameters": {
+    "intent": "concept_explanation",
+    "conditions": ["active_module == pwm", "active_level == P2", "message mentions duty, frecuencia or resolución"],
+    "response": "Duty, frecuencia y resolución controlan respectivamente proporción HIGH, ciclos por segundo y pasos disponibles."
+  },
+  "pwm_p3_integration": {
+    "intent": "concept_explanation",
+    "conditions": ["active_module == pwm", "active_level == P3", "message mentions ADC, adaptación or PWM"],
+    "response": "La cadena mide con ADC1, adapta el rango y actualiza el duty de una salida PWM conectada al LED."
+  },
+  "adc_a1_conversion": {
+    "intent": "concept_explanation",
+    "conditions": ["active_module == adc", "active_level == A1", "message mentions lectura or número or voltaje"],
+    "response": "El ADC convierte la señal física en una lectura raw digital; la señal y el número están relacionados, pero no son lo mismo."
+  },
+  "adc_a2_resolution": {
+    "intent": "concept_explanation",
+    "conditions": ["active_module == adc", "active_level == A2", "message mentions bits or niveles or rango"],
+    "response": "Una resolución de n bits ofrece 2^n niveles y un rango digital de 0 a 2^n−1; más bits no significan más voltaje."
+  },
+  "adc_a3_channel": {
+    "intent": "concept_explanation",
+    "conditions": ["active_module == adc", "active_level == A3", "message mentions pin or ADC1 or canal"],
+    "response": "El GPIO identifica el pin y el canal ADC1 identifica la entrada interna asociada; el catálogo define esa relación."
+  },
+  "gpio_high_low": {
+    "intent": "concept_explanation",
+    "conditions": ["active_module == gpio", "message mentions high or low"],
+    "response": "HIGH y LOW son niveles lógicos. HIGH no siempre significa encendido: depende de cómo está conectado el componente."
+  }
+}

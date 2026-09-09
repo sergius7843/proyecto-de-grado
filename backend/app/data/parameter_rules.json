@@ -1,0 +1,3 @@
+{
+  "note": "Reglas declarativas iniciales. La validación principal se implementa en app/services/validation_engine.py."
+}
