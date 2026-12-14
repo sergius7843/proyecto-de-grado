@@ -297,7 +297,7 @@ export function FormativeActivityPanel({
         <div>
           <div className="flex items-center gap-2 text-lab-primary">
             <HelpCircle size={19} aria-hidden="true" />
-            <p className="text-sm font-semibold uppercase tracking-[0.08em]">Veamos si lo entendiste</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.08em]">Comprobemos lo aprendido</p>
           </div>
           <h3 className="mt-2 text-lg font-semibold text-text-primary">{activity.title}</h3>
           <p className="mt-2 text-sm leading-6 text-text-secondary">{activity.prompt}</p>

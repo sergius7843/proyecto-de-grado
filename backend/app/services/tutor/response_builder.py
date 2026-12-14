@@ -1,4 +1,5 @@
-from app.models.tutor_models import TutorContext
+from app.models.tutor_models import RetrievedKnowledge, TutorContext, TutorHistoryTurn
+from app.services.tutor.text_utils import normalize_text
 
 
 def limit_words(text: str, max_words: int) -> str:
@@ -8,7 +9,37 @@ def limit_words(text: str, max_words: int) -> str:
     return " ".join(words[:max_words]).rstrip(".,;") + "."
 
 
-def fallback_response(intent: str, context: TutorContext) -> tuple[str, list[str]]:
+def fallback_response(
+    intent: str,
+    context: TutorContext,
+    question: str = "",
+    retrieved: list[RetrievedKnowledge] | None = None,
+    history: list[TutorHistoryTurn] | None = None,
+) -> tuple[str, list[str]]:
+    text = normalize_text(question)
+    if intent == "out_of_scope":
+        return (
+            "Ese tema está fuera del alcance de este asistente. Puedo ayudarte con Señales, GPIO, ADC, PWM y las prácticas ESP32 del entorno.",
+            ["Volver al módulo actual"],
+        )
+
+    if context.active_module == "adc" and context.active_level == "A2":
+        if "1023" in text:
+            return (
+                "El máximo es 1023 con 10 bits porque hay 2^10 = 1024 niveles, numerados desde 0 hasta 1023.",
+                ["Comparar con 12 bits", "Revisar niveles y rango"],
+            )
+        if "4095" in text or "voltio" in text:
+            return (
+                "4095 no significa voltios. Es el valor raw máximo de una escala ADC de 12 bits: 4096 niveles numerados de 0 a 4095.",
+                ["Distinguir lectura raw y voltaje", "Revisar la resolución"],
+            )
+
+    if retrieved and question:
+        best = next((item for item in retrieved if item.source != "knowledge_graph" and len(item.text.split()) >= 8), None)
+        if best:
+            return (best.text, ["Relacionar la explicación con el contexto actual"])
+
     if context.active_module == "signals":
         if context.active_level == "S2":
             return (

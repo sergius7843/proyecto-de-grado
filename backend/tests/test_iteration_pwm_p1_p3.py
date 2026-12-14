@@ -151,7 +151,7 @@ class PwmTutorContextTests(unittest.TestCase):
 
 
 class PwmTutorFallbackTests(unittest.IsolatedAsyncioTestCase):
-    async def test_missing_ollama_keeps_p3_specific_response_available(self) -> None:
+    async def test_missing_local_model_keeps_p3_specific_response_available(self) -> None:
         request = TutorRequest(
             message="¿Cómo funciona la cadena?",
             context=TutorContext(
@@ -165,9 +165,9 @@ class PwmTutorFallbackTests(unittest.IsolatedAsyncioTestCase):
             ),
         )
         unavailable_model = AsyncMock(return_value=None)
-        test_settings = SimpleNamespace(use_llm=True, max_response_words=180)
+        test_settings = SimpleNamespace(llm_enabled=True, max_response_words=180, llm_provider="llamacpp")
         with (
-            patch("app.services.tutor.tutor_orchestrator.ollama_client.chat", unavailable_model),
+            patch("app.services.tutor.tutor_orchestrator.llama_cpp_client.chat", unavailable_model),
             patch("app.services.tutor.tutor_orchestrator.settings", test_settings),
             patch("app.services.tutor.tutor_orchestrator.evidence_service.log_evidence"),
         ):
@@ -175,7 +175,7 @@ class PwmTutorFallbackTests(unittest.IsolatedAsyncioTestCase):
 
         unavailable_model.assert_awaited_once()
         self.assertFalse(response.used_llm)
-        self.assertEqual(response.source, "tree")
+        self.assertEqual(response.source, "retrieval")
         self.assertIn("ADC raw 2048", response.answer)
         self.assertIn("PWM raw 128", response.answer)
 

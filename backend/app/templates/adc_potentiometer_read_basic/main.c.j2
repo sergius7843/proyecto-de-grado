@@ -17,7 +17,7 @@ void app_main(void)
 
     while (1) {
         int raw_value = adc1_get_raw(ADC_CHANNEL_SELECTED);
-        printf("Lectura ADC: %d\n", raw_value);
+        printf("[PRACTICA] ADC: %d\n", raw_value);
         vTaskDelay(pdMS_TO_TICKS(500));
     }
 }

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Instalación - ESP32 Lab Tutor</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            color: #374151;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            background-color: #f3f4f6;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #111827;
+            border-bottom: 3px solid #3b82f6;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+
+        .step-number {
+            background-color: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .alert {
+            background-color: #fffbeb;
+            border-left: 5px solid #f59e0b;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .alert-error {
+            background-color: #fee2e2;
+            border-left-color: #ef4444;
+        }
+
+        .alert strong {
+            color: #b45309;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .alert-error strong {
+            color: #b91c1c;
+        }
+
+        ul,
+        ol {
+            padding-left: 25px;
+        }
+
+        li {
+            margin-bottom: 12px;
+        }
+
+        .highlight {
+            font-weight: 600;
+            color: #111827;
+            background-color: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        code {
+            font-family: Consolas, monospace;
+            background-color: #e5e7eb;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        .box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .workflow-step {
+            display: inline-block;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 6px;
+            border: 1px solid #bfdbfe;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .arrow {
+            color: #94a3b8;
+            font-weight: bold;
+        }
+
+        .image-container {
+            margin: 15px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            display: inline-block;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-container img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Guía de Instalación<br><span style="font-size: 0.6em; color: #6b7280; font-weight: normal;">ESP32 Lab
+                Tutor</span></h1>
+
+        <p>¡Hola! Esta guía paso a paso te ayudará a instalar el entorno de aprendizaje para programar placas ESP32 de
+            forma local y sin necesidad de internet.</p>
+
+        <div class="alert alert-error">
+            <strong>⚠️ Advertencias Previas a la Instalación</strong>
+            <ul>
+                <li><strong>Desactiva tu antivirus temporalmente:</strong> Los antivirus a veces clasifican por error
+                    los scripts de instalación locales como amenazas, moviendo archivos vitales a "cuarentena" y
+                    provocando que la instalación falle.</li>
+                <li><strong>Transfiere todo correctamente:</strong> Si estás pasando los archivos desde una memoria USB
+                    a tu computadora, espera pacientemente a que la barra de transferencia llegue al 100%. Si falta un
+                    archivo, el sistema no funcionará.</li>
+            </ul>
+        </div>
+
+        <h2><span class="step-number">1</span> Instalar el Driver (Controlador) de la Placa</h2>
+        <p>Para que tu computadora pueda reconocer el cable USB de la ESP32, es fundamental instalar este controlador
+            primero.</p>
+
+        <ol>
+            <li>Busca el archivo comprimido llamado <span
+                    class="highlight">DRIVER_CP210x_Universal_Windows_Driver.zip</span>.</li>
+            <li>Haz clic derecho sobre el archivo y, de preferencia, elige la opción <strong>"Extraer en
+                    DRIVER_CP210x_Universal_Windows_Driver\"</strong>. Esto creará una carpeta ordenada con todos los
+                archivos juntos.</li>
+            <li>Abre la carpeta que se acaba de crear.</li>
+            <li>Busca y ejecuta (doble clic) el archivo llamado <span class="highlight">UpdateParam</span> (o
+                <code>UpdateParam.bat</code>).
+            </li>
+            <li>Se abrirá una ventana negra (terminal) por unos instantes y luego se cerrará automáticamente. Con esto,
+                <strong>el driver ya estará instalado y listo</strong>.
+            </li>
+        </ol>
+
+        <h2><span class="step-number">2</span> Instalación del Entorno ESP32 Lab Tutor</h2>
+        <p>Ahora vamos a instalar el programa principal donde realizarás todas tus prácticas.</p>
+
+        <ol>
+            <li>Busca el archivo WinRAR principal llamado <span class="highlight">KIT_ENTORNO_ESP32_FINAL</span>.</li>
+            <li>Haz clic derecho sobre el archivo y selecciona <strong>"Extraer aquí"</strong>. <em>(Nota: La extracción
+                    tomará unos minutos debido a la gran cantidad de archivos y dependencias. Por favor, sé
+                    paciente).</em></li>
+            <li>Cuando termine, aparecerá un directorio nuevo llamado <code>KIT_ENTORNO_ESP32_FINAL</code>. Ingresa a
+                esa carpeta.</li>
+            <li>Dentro encontrarás varios archivos, pero el único que nos interesa ejecutar se llama <span
+                    class="highlight">Instalar_EntornoESP32</span> (o <code>Instalar_EntornoESP32.exe</code>). Hazle
+                doble clic.</li>
+            <li><strong>Se abrirá una terminal en negro. ¡No te preocupes!</strong> Esto significa que la instalación
+                empezó. Nuevamente, le tomará unos minutos configurar las dependencias y preparar el entorno de
+                programación de forma desatendida.</li>
+            <li>Finalmente, cuando termine el proceso, <strong>se abrirá de forma automática una ventana de tu
+                    navegador</strong> web mostrando el sistema. ¡Felicidades, ya está listo para usar!</li>
+        </ol>
+
+        <h2><span class="step-number">3</span> Modos de Aprendizaje</h2>
+        <p>Al iniciar, notarás que el sistema cuenta con dos perfiles de usuario:</p>
+        <ul>
+            <li><strong>Modo Docente:</strong> Es un modo de acceso libre diseñado para el profesor. En él se puede
+                acceder a todos los módulos y prácticas del entorno sin ninguna restricción de avance.</li>
+            <li><strong>Modo Estudiante:</strong> Es el modo de aprendizaje estructurado. Tiene restricciones que
+                garantizan que el estudiante vaya completando un módulo a la vez, respondiendo preguntas y asegurando
+                que siga el flujo del contenido previo antes de saltar a lecciones más avanzadas.</li>
+        </ul>
+
+        <h2><span class="step-number">4</span> Flujo para Realizar las Prácticas</h2>
+        <p>Las prácticas parametrizadas son el núcleo interactivo del entorno. El ciclo normal que realizarás con tu
+            placa conectada es el siguiente:</p>
+
+        <div class="box" style="text-align: center; margin-bottom: 25px;">
+            <span class="workflow-step">Configurar Parámetros</span> <span class="arrow">➔</span>
+            <span class="workflow-step">Validar</span> <span class="arrow">➔</span>
+            <span class="workflow-step">Generar Código</span> <br><br>
+            <span class="workflow-step">Compilar (ESP-IDF)</span> <span class="arrow">➔</span>
+            <span class="workflow-step">Seleccionar Puerto</span> <span class="arrow">➔</span>
+            <span class="workflow-step">Flashear Placa</span>
+        </div>
+
+        <ol>
+            <li><strong>Configurar:</strong> Seleccionas el pin o las variables físicas que vas a usar (por ejemplo, el
+                pin del LED y cuánto tiempo estará encendido).</li>
+            <li><strong>Validar:</strong> El sistema verificará que los pines elegidos sean seguros para usar y no
+                generen cortocircuitos lógicos en la placa.</li>
+            <li><strong>Generar:</strong> El sistema crea automáticamente el código fuente en lenguaje C adaptado a lo
+                que configuraste.</li>
+            <li><strong>Compilar:</strong> Traduce el código de texto al lenguaje de máquina que entiende la placa.</li>
+            <li><strong>Seleccionar Puerto:</strong> Gracias al driver que instalaste en el Paso 1, podrás elegir el
+                puerto de tu placa (ej. COM3).</li>
+            <li><strong>Flashear:</strong> Presiona este botón para enviar (grabar) el programa compilado hacia la
+                memoria del ESP32. Una vez termine, la placa empezará a funcionar.</li>
+        </ol>
+
+        <h2><span class="step-number">5</span> Atajo Directo en el Escritorio</h2>
+        <p>La instalación debería crear un archivo en el escritorio automáticamente para poder abrir el entorno de forma
+            sencilla. Si no ves el acceso directo llamado <em>"Entorno ESP32"</em>, puedes crearlo manualmente así:</p>
+
+        <ol>
+            <li>Vuelve a abrir la carpeta que descomprimimos: <code>KIT_ENTORNO_ESP32_FINAL</code>.</li>
+            <li>Busca el directorio <code>payload</code> y dentro de él abre el directorio <code>app</code>.</li>
+            <li>Allí verás el ejecutable llamado <span class="highlight">EntornoESP32</span> (o
+                <code>EntornoESP32.exe</code>).
+            </li>
+            <li>Hazle clic derecho.
+                <br><em>(Si estás en Windows 11, haz clic en <strong>"Mostrar más opciones"</strong> como se ve en la
+                    imagen abajo. Si usas Windows 10, omite esto).</em><br>
+                <div class="image-container"><img src="images/1.png" alt="Opciones de Windows 11" width="300"></div>
+            </li>
+            <li>Acerca tu cursor a la opción <strong>"Enviar a"</strong> y luego selecciona <strong>"Escritorio (crear
+                    acceso directo)"</strong>.<br>
+                <div class="image-container"><img src="images/2.png" alt="Enviar a escritorio" width="450"></div>
+            </li>
+        </ol>
+        <p>¡Listo! Puedes usar ese acceso directo de tu escritorio cada vez que quieras seguir aprendiendo.</p>
+
+    </div>
+
+</body>
+
+</html>

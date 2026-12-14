@@ -44,9 +44,10 @@ void app_main(void)
     while (1) {
         int adc_raw = adc1_get_raw(ADC_CHANNEL_SELECTED);
         uint32_t pwm_duty = map_adc_to_pwm(adc_raw);
+        uint32_t duty_percent = (pwm_duty * 100U) / PWM_MAX_DUTY;
         ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, pwm_duty);
         ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
-        printf("ADC: %d, PWM duty raw: %lu\n", adc_raw, (unsigned long)pwm_duty);
-        vTaskDelay(pdMS_TO_TICKS(100));
+        printf("[PRACTICA] ADC: %d | Duty: %lu %%\n", adc_raw, (unsigned long)duty_percent);
+        vTaskDelay(pdMS_TO_TICKS(300));
     }
 }

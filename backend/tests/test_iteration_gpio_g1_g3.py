@@ -96,9 +96,9 @@ class GpioTutorFallbackTests(unittest.IsolatedAsyncioTestCase):
         )
 
         unavailable_model = AsyncMock(return_value=None)
-        test_settings = SimpleNamespace(use_llm=True, max_response_words=180)
+        test_settings = SimpleNamespace(llm_enabled=True, max_response_words=180, llm_provider="llamacpp")
         with (
-            patch("app.services.tutor.tutor_orchestrator.ollama_client.chat", unavailable_model),
+            patch("app.services.tutor.tutor_orchestrator.llama_cpp_client.chat", unavailable_model),
             patch("app.services.tutor.tutor_orchestrator.settings", test_settings),
             patch("app.services.tutor.tutor_orchestrator.evidence_service.log_evidence"),
         ):

@@ -7,7 +7,7 @@ from app.models.tutor_models import (
     TutorResponse,
     ValidationExplanationRequest,
 )
-from app.services.tutor.ollama_client import ollama_client
+from app.services.tutor.llama_cpp_client import llama_cpp_client
 from app.services.tutor.settings import settings
 from app.services.tutor import tutor_orchestrator
 
@@ -16,16 +16,20 @@ router = APIRouter()
 
 @router.get("/tutor/health", response_model=TutorHealthResponse)
 async def tutor_health() -> TutorHealthResponse:
-    model_available = await ollama_client.is_model_available() if settings.use_llm else False
-    llm_enabled = settings.use_llm and model_available
+    health = await llama_cpp_client.health()
+    available = bool(health["ready"])
     return TutorHealthResponse(
-        status="ok" if llm_enabled else "degraded",
-        provider="ollama",
-        base_url=settings.ollama_base_url,
-        model=ollama_client.model,
-        model_available=model_available,
-        llm_enabled=llm_enabled,
-        fallback=None if llm_enabled else "rule_based_tutor",
+        status="ok" if available else "degraded",
+        provider=settings.llm_provider,
+        base_url=settings.base_url,
+        model=settings.llm_model_name,
+        available=available,
+        fallback_available=True,
+        state=str(health["state"]),
+        detail=str(health["detail"]) if health.get("detail") else None,
+        model_available=available,
+        llm_enabled=settings.llm_enabled and available,
+        fallback=None if available else "contextual_rule_retrieval",
     )
 
 

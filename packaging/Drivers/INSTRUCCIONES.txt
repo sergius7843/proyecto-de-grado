@@ -1,0 +1,21 @@
+DRIVER OFFLINE PRIORIZADO: CH340/WCH
+===================================
+
+Hardware verificado en el proyecto:
+
+VID: 1A86
+PID: 7523
+
+El kit incorpora el paquete CH341SER presente en la distribución oficial
+offline de ESP-IDF. El catálogo está firmado por Microsoft Windows Hardware
+Compatibility Publisher y DRVSETUP64.exe por WCH.
+
+El bootstrapper:
+
+1. busca un puerto COM ya registrado para VID 1A86/PID 7523;
+2. si existe, no reinstala;
+3. si no existe, comprueba que el CH340 esté conectado;
+4. solo en ese caso instala CH341SER.INF con pnputil local.
+
+No ejecuta idf-env driver install y no instala FTDI, Silicon Labs, Espressif
+JTAG ni otros paquetes automáticamente.

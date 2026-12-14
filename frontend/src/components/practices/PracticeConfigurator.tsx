@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, Code2, FlaskConical, RotateCcw, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Boxes, Code2, FlaskConical, RotateCcw, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { previewCode } from "../../services/codegenApi";
 import { logEvidence } from "../../services/evidenceApi";
@@ -16,8 +16,11 @@ import { PwmIntegratedPracticeVisual, PwmPracticeVisual } from "../pwm/PwmPracti
 import { adcInputToDuty, clampDuty, clampFrequency } from "../pwm/pwmLogic";
 import { CodePreviewer } from "./CodePreviewer";
 import { ConfigToCodeTrace } from "./ConfigToCodeTrace";
+import { PracticeCircuitDiagram } from "./CircuitDiagrams";
+import { EspIdfBuildFlashPanel } from "./EspIdfBuildFlashPanel";
 import { ParameterField } from "./ParameterField";
 import { PracticeValidationPanel } from "./PracticeValidationPanel";
+import { observationForPractice, practiceUsesSerialMonitor } from "./practicePhysicalConfig";
 
 type PracticeConfiguratorProps = {
   selectedPracticeId?: string;
@@ -195,6 +198,14 @@ export function PracticeConfigurator({
             <p className="mt-2 max-w-3xl text-sm leading-6 text-text-secondary">
               {practice?.description ?? "Preparando parámetros de la práctica seleccionada."}
             </p>
+            {practice ? (
+              <div className="mt-4 rounded-xl border border-border-soft bg-app-subtle p-4">
+                <div className="flex items-center gap-2 text-lab-primary"><Boxes size={18} aria-hidden="true" /><h3 className="text-sm font-semibold text-text-primary">Materiales necesarios</h3></div>
+                <ul className="mt-3 flex flex-wrap gap-2" aria-label="Materiales necesarios para la práctica">
+                  {practice.required_components.map((component) => <li key={component} className="rounded-full border border-border-soft bg-white px-3 py-1 text-xs font-medium text-text-secondary">{component}</li>)}
+                </ul>
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
@@ -207,6 +218,10 @@ export function PracticeConfigurator({
           </div>
           <p className="text-sm leading-6 text-text-secondary">{error}</p>
         </section>
+      ) : null}
+
+      {practice ? (
+        <PracticeCircuitDiagram practiceId={practice.id} parameters={completedParameters} />
       ) : null}
 
       <div className="grid min-w-0 gap-5 2xl:grid-cols-[360px_minmax(0,1fr)]">
@@ -379,6 +394,14 @@ export function PracticeConfigurator({
           )}
         </section>
       </div>
+
+      <EspIdfBuildFlashPanel
+        practiceId={practice?.id}
+        parameters={completedParameters}
+        validation={validationResult}
+        showSerialMonitor={practiceUsesSerialMonitor(practice?.id)}
+        observationText={observationForPractice(practice?.id)}
+      />
 
       <CodePreviewer files={generatedFiles} />
       <ConfigToCodeTrace trace={practice?.id === "pwm_led_brightness_basic" && instructionalLevel === "P1" ? codeTrace?.filter((item) => item.parameter === "duty_percent") : codeTrace} />

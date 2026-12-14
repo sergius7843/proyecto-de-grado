@@ -1,0 +1,62 @@
+ENTORNO ESP32 - DISTRIBUCIÓN OFFLINE FINAL intervencion-v1.0
+================================================================
+
+INTERNET NO ES NECESARIO
+
+La instalación completa debe realizarse incluso con el cable de red retirado y
+Wi-Fi desactivado. No ejecute archivos pesados directamente desde el pendrive.
+
+INSTALACIÓN
+
+1. Copie la carpeta KIT_ENTORNO_ESP32_FINAL completa al USB.
+2. En la PC destino, abra el kit y ejecute Instalar_EntornoESP32.exe.
+3. Acepte la solicitud de administrador al inicio.
+4. El instalador copiará archivo por archivo a un slot corto C:\E32S\1–9,
+   verificará todos los SHA-256 y solo después instalará. Las operaciones de
+   archivos usan rutas Win32 extendidas y no requieren LongPathsEnabled.
+5. Si un hash falla, no continúe ni sustituya archivos aislados: vuelva a
+   copiar el kit completo desde el medio original.
+
+EL INSTALADOR REALIZA, EN ESTE ORDEN
+
+- comprobación de Windows x64 y privilegios;
+- copia local y verificación integral de SHA256SUMS.txt;
+- detección de registro y DLL de VC++ x64, e instalación local solo si falta;
+- detección de CH340 (VID 1A86/PID 7523) e instalación local solo si el
+  dispositivo está conectado y todavía no tiene puerto COM;
+- instalación transaccional de la imagen verificada ESP-IDF 5.4.4;
+- instalación de EntornoESP32, llama.cpp b10950 y Qwen;
+- self-check local de aplicación, FastAPI, build mínimo ESP-IDF para esp32,
+  fallback y Qwen.
+
+NO EJECUTA
+
+- descargas, gestores de paquetes ni reparaciones por Internet;
+- git fsck ni inspección de submódulos en la PC destino;
+- actualización o inicialización remota de submódulos Git;
+- instalación indiscriminada de FTDI, Silicon Labs u otros drivers;
+- flash automático de una placa.
+
+RUTAS INSTALADAS
+
+Aplicación: C:\Program Files\EntornoESP32\EntornoESP32.exe
+ESP-IDF:    C:\Espressif\frameworks\esp-idf-v5.4.4
+Logs:       C:\ProgramData\EntornoESP32\logs
+Datos:      %LOCALAPPDATA%\EntornoESP32\runtime
+
+AUTOCOMPROBACIÓN
+
+Ejecute C:\Program Files\EntornoESP32\Comprobar_EntornoESP32.exe.
+La comprobación realiza un build mínimo offline para esp32, puede cargar Qwen
+durante algunos segundos y lo detiene al terminar. Informa los COM
+disponibles; nunca realiza flash automático.
+
+LICENCIAS
+
+LICENCIA.txt corresponde solo a la obra de Sergio Andres Mendoza Alvarado.
+Las licencias y avisos de llama.cpp, Qwen, ESP-IDF, WCH y Microsoft están en
+Licencias\ y también se instalan junto a EntornoESP32. No se muestran ni se
+añaden a la interfaz de la aplicación.
+
+Consulte GUIA_INSTALACION_WINDOWS.md, incluida junto a este archivo, para la
+instalación, diagnóstico, prueba en PC limpia y reinstalación.

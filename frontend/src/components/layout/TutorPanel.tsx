@@ -1,5 +1,5 @@
 import { BookOpenCheck, Code2, HelpCircle, Lightbulb, Loader2, MessageSquareText, Send, Wrench } from "lucide-react";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { getLesson } from "../../content/modules";
 import { getSignalsLevel } from "../../content/signals";
 import { getGpioLevel } from "../../content/gpio";
@@ -8,6 +8,7 @@ import { getPwmLevel } from "../../content/pwm";
 import { askTutor, askTutorHint, explainCode, explainValidation } from "../../services/tutorApi";
 import type { Esp32Pin, SessionState } from "../../types/session";
 import type { TutorChatMessage, TutorContext, TutorResponse } from "../../types/tutor";
+import { buildTutorHistory, newTutorId, practiceScopeIsCurrent } from "../../state/tutorLifecycle";
 import { getAdcPinMetadata } from "../adc/AdcPinSelector";
 import { adcLevelCount, adcMaximum, adcRawValue, clampNormalizedInput } from "../adc/adcLogic";
 import { adcInputToDuty, clampDuty, clampFrequency, pwmLevelCount, pwmRawDuty } from "../pwm/pwmLogic";
@@ -39,9 +40,35 @@ function gpioFromPinId(pinId: string | null) {
 }
 
 export function buildTutorContext(session: SessionState, selectedPin?: Esp32Pin): TutorContext {
+  const contextIdentity = {
+    context_id: `context-${session.sessionId}-${session.contextVersion}`,
+    context_version: session.contextVersion,
+    captured_at: new Date().toISOString()
+  };
+  const practiceIsCurrent = practiceScopeIsCurrent(
+    session.practiceSession,
+    session.activeModule,
+    session.activeLevel,
+    session.view
+  );
+  const activePractice = practiceIsCurrent ? session.practiceSession.selectedPracticeId : undefined;
+  const practiceSession = practiceIsCurrent ? session.practiceSession : { selectedPracticeParameters: {} };
+  const artifactIdentity = activePractice && practiceSession.practiceSessionId && session.activeModule
+    ? {
+        active_practice_id: activePractice,
+        practice_session_id: practiceSession.practiceSessionId,
+        artifact_scope: {
+          module: session.activeModule,
+          level: session.activeLevel,
+          practice_id: activePractice,
+          practice_session_id: practiceSession.practiceSessionId
+        }
+      }
+    : {};
   if (session.activeModule === "signals") {
     const level = getSignalsLevel(session.activeLevel);
     return {
+      ...contextIdentity,
       mode: session.mode ?? "student",
       active_module: "signals",
       active_level: level?.id ?? "S1",
@@ -54,10 +81,9 @@ export function buildTutorContext(session: SessionState, selectedPin?: Esp32Pin)
     };
   }
 
-  const activePractice = session.view === "practice-configurator" ? session.practiceSession.selectedPracticeId : undefined;
-  const parameterPin = activePractice ? session.practiceSession.selectedPracticeParameters.pin : undefined;
+  const parameterPin = activePractice ? practiceSession.selectedPracticeParameters.pin : undefined;
   const selectedPracticePin = parameterPin === undefined || parameterPin === null || parameterPin === "" ? undefined : Number(parameterPin);
-  const practiceParameters = session.practiceSession.selectedPracticeParameters;
+  const practiceParameters = practiceSession.selectedPracticeParameters;
   const adcLevel = session.activeModule === "adc" ? getAdcLevel(session.activeLevel) : undefined;
   if (adcLevel) {
     const practiceInput = Number(practiceParameters.normalized_input);
@@ -69,7 +95,7 @@ export function buildTutorContext(session: SessionState, selectedPin?: Esp32Pin)
       ? practiceResolution
       : session.adcLearning.resolutionBits) as 9 | 10 | 11 | 12;
     const selectedMetadata = !activePractice || selectedPin?.gpio === selectedPracticePin ? getAdcPinMetadata(selectedPin) : undefined;
-    const validationParameters = activePractice ? session.practiceSession.validationResult?.normalized_parameters ?? {} : {};
+    const validationParameters = activePractice ? practiceSession.validationResult?.normalized_parameters ?? {} : {};
     const practiceUnit = activePractice ? practiceParameters.adc_unit ?? validationParameters.adc_unit : undefined;
     const practiceChannel = activePractice ? practiceParameters.adc_channel ?? validationParameters.adc_channel : undefined;
     const adcUnit = practiceUnit === "ADC1" || practiceUnit === "ADC2" ? practiceUnit : selectedMetadata?.unit;
@@ -77,17 +103,18 @@ export function buildTutorContext(session: SessionState, selectedPin?: Esp32Pin)
       ? `${adcUnit ?? "ADC1"}_CHANNEL_${String(practiceChannel)}`
       : selectedMetadata?.macro;
     const common = {
+      ...contextIdentity,
+      ...artifactIdentity,
       mode: session.mode ?? "student",
       active_module: "adc" as const,
       active_level: adcLevel.id,
-      active_practice_id: activePractice,
-      validation_status: session.practiceSession.validationResult?.status,
+      validation_status: practiceSession.validationResult?.status,
       validation_issues: [
-        ...(session.practiceSession.validationResult?.errors ?? []),
-        ...(session.practiceSession.validationResult?.warnings ?? [])
+        ...(practiceSession.validationResult?.errors ?? []),
+        ...(practiceSession.validationResult?.warnings ?? [])
       ],
-      generated_files: session.practiceSession.generatedFiles ?? [],
-      code_trace: session.practiceSession.codeTrace ?? [],
+      generated_files: practiceSession.generatedFiles ?? [],
+      code_trace: practiceSession.codeTrace ?? [],
       last_user_action: session.view,
       objective: adcLevel.id === "A1" ? "understand_analog_to_digital_conversion" : adcLevel.id === "A2" ? "interpret_adc_resolution" : "select_adc1_pin_and_channel",
       current_concept: adcLevel.currentConcept,
@@ -126,7 +153,7 @@ export function buildTutorContext(session: SessionState, selectedPin?: Esp32Pin)
   const pwmLevel = session.activeModule === "pwm" ? getPwmLevel(session.activeLevel) : undefined;
   if (pwmLevel) {
     const isPractice = Boolean(activePractice);
-    const validationParameters = isPractice ? session.practiceSession.validationResult?.normalized_parameters ?? {} : {};
+    const validationParameters = isPractice ? practiceSession.validationResult?.normalized_parameters ?? {} : {};
     const dutyCandidate = Number(practiceParameters.duty_percent);
     const frequencyCandidate = Number(practiceParameters.frequency_hz);
     const pwmResolutionCandidate = Number(activePractice === "pwm_adc_led_control" ? practiceParameters.pwm_resolution_bits : practiceParameters.resolution_bits);
@@ -136,17 +163,18 @@ export function buildTutorContext(session: SessionState, selectedPin?: Esp32Pin)
     const pwmPinCandidate = Number(activePractice === "pwm_adc_led_control" ? practiceParameters.pwm_pin : practiceParameters.pin);
     const pwmPin = isPractice && Number.isFinite(pwmPinCandidate) ? pwmPinCandidate : gpioFromPinId(session.pwmLearning.pwmPinId);
     const common = {
+      ...contextIdentity,
+      ...artifactIdentity,
       mode: session.mode ?? "student",
       active_module: "pwm" as const,
       active_level: pwmLevel.id,
-      active_practice_id: activePractice,
-      validation_status: session.practiceSession.validationResult?.status,
+      validation_status: practiceSession.validationResult?.status,
       validation_issues: [
-        ...(session.practiceSession.validationResult?.errors ?? []),
-        ...(session.practiceSession.validationResult?.warnings ?? [])
+        ...(practiceSession.validationResult?.errors ?? []),
+        ...(practiceSession.validationResult?.warnings ?? [])
       ],
-      generated_files: pwmLevel.id === "P1" ? [] : session.practiceSession.generatedFiles ?? [],
-      code_trace: pwmLevel.id === "P1" ? (session.practiceSession.codeTrace ?? []).filter((item) => item.parameter === "duty_percent") : session.practiceSession.codeTrace ?? [],
+      generated_files: pwmLevel.id === "P1" ? [] : practiceSession.generatedFiles ?? [],
+      code_trace: pwmLevel.id === "P1" ? (practiceSession.codeTrace ?? []).filter((item) => item.parameter === "duty_percent") : practiceSession.codeTrace ?? [],
       last_user_action: session.view,
       objective: pwmLevel.id === "P1" ? "interpret_pwm_duty_cycle" : pwmLevel.id === "P2" ? "distinguish_pwm_parameters" : "integrate_adc_mapping_pwm",
       current_concept: pwmLevel.currentConcept,
@@ -234,19 +262,20 @@ export function buildTutorContext(session: SessionState, selectedPin?: Esp32Pin)
       : gpioState.selectedMode;
 
   return {
+    ...contextIdentity,
+    ...artifactIdentity,
     mode: session.mode ?? "student",
     active_module: session.activeModule,
     active_level: session.activeLevel,
-    active_practice_id: activePractice,
     selected_pin: selectedPracticePin ?? selectedPin?.gpio,
-    selected_parameters: session.practiceSession.selectedPracticeParameters,
-    validation_status: session.practiceSession.validationResult?.status,
+    selected_parameters: practiceSession.selectedPracticeParameters,
+    validation_status: practiceSession.validationResult?.status,
     validation_issues: [
-      ...(session.practiceSession.validationResult?.errors ?? []),
-      ...(session.practiceSession.validationResult?.warnings ?? [])
+      ...(practiceSession.validationResult?.errors ?? []),
+      ...(practiceSession.validationResult?.warnings ?? [])
     ],
-    generated_files: session.practiceSession.generatedFiles ?? [],
-    code_trace: session.practiceSession.codeTrace ?? [],
+    generated_files: practiceSession.generatedFiles ?? [],
+    code_trace: practiceSession.codeTrace ?? [],
     evaluation_result: session.evaluationResults[`${session.activeModule}-${session.activeLevel}`],
     last_user_action: session.view,
     objective: gpioLevel?.id === "G1" ? "select_gpio_input_or_output" : gpioLevel?.id === "G2" ? "interpret_high_low_by_connection" : gpioLevel?.id === "G3" ? "stable_gpio_input" : undefined,
@@ -267,6 +296,7 @@ export function TutorPanel({ session, selectedPin }: TutorPanelProps) {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<TutorChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
+  const activeRequestRef = useRef(0);
   const lesson = getLesson(session.activeModule, session.activeLevel);
   const signalsLevel = session.activeModule === "signals" ? getSignalsLevel(session.activeLevel) : undefined;
   const gpioLevel = session.activeModule === "gpio" ? getGpioLevel(session.activeLevel) : undefined;
@@ -275,14 +305,20 @@ export function TutorPanel({ session, selectedPin }: TutorPanelProps) {
   const isSignalsContext = Boolean(signalsLevel);
   const isConceptualContext = Boolean(signalsLevel || gpioLevel || adcLevel || pwmLevel);
   const tutorContext = useMemo(() => buildTutorContext(session, selectedPin), [session, selectedPin]);
-  const practiceId = isSignalsContext || session.view !== "practice-configurator" ? undefined : session.practiceSession.selectedPracticeId;
-  const practiceParameters = session.practiceSession.selectedPracticeParameters;
-  const validationStatus = session.practiceSession.validationResult?.status;
+  const practiceId = tutorContext.active_practice_id;
+  const practiceParameters = tutorContext.selected_parameters ?? {};
+  const validationStatus = tutorContext.validation_status;
   const suggestedQuestions = signalsLevel?.tutorQuestions ?? gpioLevel?.tutorQuestions ?? adcLevel?.tutorQuestions ?? pwmLevel?.tutorQuestions ?? lesson?.tutorQuestions ?? [
     "¿Este pin sirve para una salida digital?",
     "¿Qué significa que un pin sea solo entrada?",
     "¿Qué cuidado debo tener con este pin?"
   ];
+
+  useEffect(() => {
+    activeRequestRef.current += 1;
+    setLoading(false);
+    setMessages([]);
+  }, [session.activeModule, session.practiceSession.practiceSessionId]);
 
   function pushAssistant(response: TutorResponse) {
     setMessages((current) => [
@@ -298,24 +334,27 @@ export function TutorPanel({ session, selectedPin }: TutorPanelProps) {
   }
 
   async function runTutorAction(kind: "ask" | "hint" | "validation" | "code" | "review", message: string) {
+    const sequence = activeRequestRef.current + 1;
+    activeRequestRef.current = sequence;
+    const requestId = newTutorId("request");
+    const history = buildTutorHistory(messages);
     try {
       setLoading(true);
-      if (kind === "ask") {
-        setMessages((current) => [...current.slice(-5), { id: crypto.randomUUID(), role: "user", content: message }]);
-      }
+      setMessages((current) => [...current.slice(-5), { id: crypto.randomUUID(), role: "user", content: message }]);
 
-      const firstIssue = session.practiceSession.validationResult?.errors[0] ?? session.practiceSession.validationResult?.warnings[0];
+      const firstIssue = tutorContext.validation_issues?.[0];
       const response =
         kind === "hint"
-          ? await askTutorHint(message, tutorContext)
+          ? await askTutorHint(message, tutorContext, history, requestId)
           : kind === "validation" && firstIssue
-            ? await explainValidation(firstIssue.code, tutorContext)
+            ? await explainValidation(firstIssue.code, tutorContext, history, requestId)
             : kind === "code"
-              ? await explainCode(message, tutorContext)
-              : await askTutor(message, tutorContext);
+              ? await explainCode(message, tutorContext, history, requestId)
+              : await askTutor(message, tutorContext, history, requestId);
 
-      pushAssistant(response);
+      if (sequence === activeRequestRef.current && response.request_id === requestId) pushAssistant(response);
     } catch {
+      if (sequence !== activeRequestRef.current) return;
       setMessages((current) => [
         ...current.slice(-5),
         {
@@ -329,7 +368,7 @@ export function TutorPanel({ session, selectedPin }: TutorPanelProps) {
         }
       ]);
     } finally {
-      setLoading(false);
+      if (sequence === activeRequestRef.current) setLoading(false);
     }
   }
 
@@ -363,6 +402,7 @@ export function TutorPanel({ session, selectedPin }: TutorPanelProps) {
               id="tutor-question"
               value={input}
               onChange={(event) => setInput(event.target.value)}
+              disabled={loading}
               rows={3}
               placeholder="Escribe tu pregunta..."
               className="w-full resize-none rounded-lg border border-border-soft bg-app-subtle px-3 py-2.5 text-sm leading-5 text-text-primary outline-none transition focus:border-lab-primary focus:bg-white"
@@ -373,7 +413,7 @@ export function TutorPanel({ session, selectedPin }: TutorPanelProps) {
               className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-lab-primary px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
             >
               {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}
-              {loading ? "Preparando respuesta..." : "Enviar pregunta"}
+              {loading ? "Preparando el asistente local…" : "Enviar pregunta"}
             </button>
           </form>
         </section>
@@ -402,6 +442,7 @@ export function TutorPanel({ session, selectedPin }: TutorPanelProps) {
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
+              disabled={loading}
               onClick={() => runTutorAction("hint", isConceptualContext && !practiceId ? "Dame una pista sobre la actividad actual." : "Dame una pista sobre la práctica actual.")}
               className="tutor-action"
             >
@@ -412,6 +453,7 @@ export function TutorPanel({ session, selectedPin }: TutorPanelProps) {
               <>
                 <button
                   type="button"
+                  disabled={loading}
                   onClick={() => runTutorAction("validation", "Explica este error de validación.")}
                   className="tutor-action"
                 >
@@ -420,6 +462,7 @@ export function TutorPanel({ session, selectedPin }: TutorPanelProps) {
                 </button>
                 <button
                   type="button"
+                  disabled={loading}
                   onClick={() => runTutorAction("code", "Explica el código generado usando la trazabilidad.")}
                   className="tutor-action"
                 >
@@ -430,6 +473,7 @@ export function TutorPanel({ session, selectedPin }: TutorPanelProps) {
             ) : null}
             <button
               type="button"
+              disabled={loading}
               onClick={() => runTutorAction("review", "¿Qué debo repasar?")}
               className="tutor-action"
             >
@@ -449,6 +493,7 @@ export function TutorPanel({ session, selectedPin }: TutorPanelProps) {
               <button
                 key={question}
                 type="button"
+                disabled={loading}
                 onClick={() => runTutorAction("ask", question)}
                 className="w-full rounded-lg border border-border-soft bg-white px-3 py-2.5 text-left text-sm leading-5 text-text-secondary transition hover:border-lab-info hover:bg-app-subtle hover:text-text-primary"
               >

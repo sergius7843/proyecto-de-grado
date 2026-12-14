@@ -1,0 +1,57 @@
+AVISOS DE COMPONENTES DE TERCEROS
+=================================
+
+La licencia propia de Sergio Andres Mendoza Alvarado no sustituye ni modifica
+las licencias de los componentes enumerados a continuación.
+
+1. llama.cpp b10950
+   Proyecto: ggml-org/llama.cpp
+   Commit informado por el binario: ad6c66839
+   Licencia: MIT
+   Texto conservado en LLAMA_CPP_MIT.txt.
+
+2. Qwen2.5-3B-Instruct-GGUF Q4_K_M
+   Proyecto: Qwen/Qwen2.5-3B-Instruct-GGUF
+   Archivo: qwen2.5-3b-instruct-q4_k_m.gguf
+   SHA-256: 626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d
+   Licencia: Qwen Research License Agreement.
+   Texto conservado en QWEN_RESEARCH_LICENSE.txt.
+   Atribución requerida por el proveedor:
+   "Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT,
+   Copyright (c) Alibaba Cloud. All Rights Reserved."
+
+3. ESP-IDF 5.4.4
+   Proveedor: Espressif Systems (Shanghai) Co., Ltd.
+   Licencia principal: Apache License 2.0.
+   Texto principal conservado en ESP_IDF_APACHE_2.0.txt.
+   ESP-IDF contiene componentes y submódulos con avisos adicionales dentro de
+   la propia imagen redistribuida; esos archivos se conservan sin modificación.
+
+4. Driver USB-serie CH340/CH341
+   Proveedor: Nanjing Qinheng Microelectronics Co., Ltd. (WCH).
+   Paquete tomado de los recursos del instalador offline oficial de ESP-IDF.
+   El catálogo CH341SER.CAT está firmado por Microsoft Windows Hardware
+   Compatibility Publisher y el ejecutable DRVSETUP64.exe por WCH.
+   El paquete recibido no contiene un texto de licencia independiente. Se
+   conservan sin modificación el INF, el CAT, los binarios y sus metadatos de
+   proveedor. Su instalación se realiza únicamente cuando se detecta el
+   hardware VID 1A86/PID 7523 sin puerto COM.
+
+5. Microsoft Visual C++ Redistributable x64
+   Archivo: VC_redist.x64.exe
+   Proveedor y firma: Microsoft Corporation.
+   El instalador conserva y aplica los términos de Microsoft incluidos en el
+   propio redistribuible. Solo se ejecuta si VC Runtime x64 no está instalado.
+
+6. Dependencias de la aplicación
+   La distribución PyInstaller conserva los binarios y metadatos incluidos por
+   Python y las bibliotecas del backend. El frontend conserva los avisos de sus
+   dependencias en la distribución fuente del proyecto. Cada componente sigue
+   bajo su licencia original.
+
+Fuentes de referencia de los artefactos:
+- https://github.com/ggml-org/llama.cpp
+- https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF
+- https://github.com/espressif/esp-idf
+- https://github.com/espressif/idf-installer
+- https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist

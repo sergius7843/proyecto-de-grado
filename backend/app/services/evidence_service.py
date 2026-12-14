@@ -1,15 +1,15 @@
 import json
 from datetime import datetime, timezone
-from pathlib import Path
 from uuid import uuid4
 
 from app.models.evidence_models import EvidenceRecord, EvidenceSummary
+from app.runtime_paths import evidence_file
 
-DATA_DIR = Path(__file__).resolve().parents[1] / "data"
-EVIDENCE_FILE = DATA_DIR / "evidence_log.json"
+EVIDENCE_FILE = evidence_file()
 
 
 def _ensure_file() -> None:
+    EVIDENCE_FILE.parent.mkdir(parents=True, exist_ok=True)
     if not EVIDENCE_FILE.exists():
         EVIDENCE_FILE.write_text("[]", encoding="utf-8")
 

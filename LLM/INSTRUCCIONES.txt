@@ -1,0 +1,28 @@
+ASISTENTE LOCAL QWEN PARA ESP32 LAB
+===================================
+
+Esta carpeta se prepara para una instalación offline. Los binarios y el modelo
+no se versionan en Git y deben ser proporcionados por el instalador o copiados
+manualmente con licencia y procedencia verificadas.
+
+Artefactos instalados y validados en este proyecto:
+
+  LLM\llama.cpp\llama-server.exe
+  LLM\llama.cpp\*.dll (distribución Windows CPU x64 completa)
+  LLM\qwen2.5-3b-instruct-q4_k_m.gguf
+
+Distribución llama.cpp: build 10950, commit ad6c66839, Windows CPU x64.
+Archivos de distribución: 51; tamaño total: 46.730.013 bytes.
+Tamaño GGUF: 2.104.932.768 bytes.
+SHA-256 GGUF: 626B4A6678B86442240E33DF819E00132D3BA7DDDFE1CDC4FBB18E0A9615C62D
+
+Modelo previsto: Qwen2.5-3B-Instruct, cuantización Q4_K_M, formato GGUF.
+El backend inicia llama-server de forma diferida en el primer uso, lo enlaza
+exclusivamente a 127.0.0.1:8081, reutiliza el proceso y lo detiene al cerrar.
+
+Si el ejecutable, alguna dependencia o el GGUF faltan, /api/tutor/health informa estado
+degradado y el asistente sigue funcionando mediante reglas, recuperación local,
+grafo de conocimiento y fallback. La aplicación nunca descarga el modelo.
+
+Las rutas pueden sobrescribirse con TUTOR_LLAMA_SERVER_PATH y
+TUTOR_LLM_MODEL_PATH. Consulte docs/documentacion_asistente_contextual_rag_qwen.md.

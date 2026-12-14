@@ -1,0 +1,85 @@
+LICENCIA DE DISTRIBUCIÓN GRATUITA NO COMERCIAL CON ATRIBUCIÓN
+Versión 1.0
+
+Copyright © 2026 Sergio Andres Mendoza Alvarado.
+Todos los derechos reservados salvo los expresamente concedidos en esta licencia.
+
+1. USO
+
+Se autoriza el uso gratuito de este software con fines personales,
+educativos, académicos y de evaluación.
+
+2. REDISTRIBUCIÓN GRATUITA
+
+Se permite copiar y redistribuir gratuitamente el software, siempre que:
+
+a) La distribución se realice sin ningún cobro.
+b) Se mantenga de forma visible la atribución:
+
+   Autor original: Sergio Andres Mendoza Alvarado
+
+c) Se incluya una copia íntegra de esta licencia.
+d) No se eliminen, oculten o alteren avisos de autoría incluidos
+   en el software o su documentación.
+
+3. PROHIBICIÓN DE VENTA Y DISTRIBUCIÓN COMERCIAL
+
+Queda expresamente prohibida cualquier venta, reventa, alquiler,
+sublicencia onerosa, cobro por descarga, cobro por acceso o cualquier
+otra forma de comercialización de este software.
+
+Ningún tercero podrá vender o comercializar el software, ni siquiera
+cuando mantenga, mencione o utilice correctamente el nombre del autor.
+
+También queda prohibida su inclusión como parte de un producto,
+paquete o distribución comercial cuyo acceso requiera un pago,
+salvo autorización escrita y expresa del autor.
+
+4. AUTORÍA
+
+Queda prohibido presentar el software, su contenido didáctico o sus
+componentes originales como creación propia de otra persona u organización.
+
+Toda redistribución autorizada deberá reconocer explícitamente a:
+
+Sergio Andres Mendoza Alvarado
+
+como autor original.
+
+5. MODIFICACIONES
+
+Se permiten modificaciones para uso personal, académico o educativo.
+
+La redistribución pública de versiones modificadas requerirá conservar
+la atribución original, indicar claramente que se trata de una versión
+modificada y respetar todas las restricciones de esta licencia.
+
+Las versiones modificadas tampoco podrán venderse ni distribuirse
+comercialmente.
+
+6. COMPONENTES DE TERCEROS
+
+Esta licencia únicamente regula los componentes cuya titularidad
+corresponde a Sergio Andres Mendoza Alvarado.
+
+Las bibliotecas, frameworks, modelos de inteligencia artificial,
+drivers, herramientas y demás componentes de terceros incluidos o
+utilizados por el software mantienen sus respectivas licencias,
+avisos de copyright y condiciones de distribución.
+
+7. AUSENCIA DE GARANTÍA
+
+El software se proporciona "tal cual", sin garantías expresas o
+implícitas. El autor no será responsable por daños derivados de su
+uso, instalación o modificación.
+
+8. RESERVA DE DERECHOS
+
+Todo derecho no concedido expresamente por esta licencia permanece
+reservado al autor.
+
+Autor:
+Sergio Andres Mendoza Alvarado
+
+Año:
+2026

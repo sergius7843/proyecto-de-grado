@@ -18,7 +18,7 @@ void app_main(void)
 
     while (1) {
         int button_state = gpio_get_level(BUTTON_GPIO);
-        printf("Estado del pulsador: %d\n", button_state);
+        printf("[PRACTICA] Estado: %s\n", button_state ? "HIGH" : "LOW");
         vTaskDelay(pdMS_TO_TICKS(300));
     }
 }

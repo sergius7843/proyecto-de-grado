@@ -50,10 +50,11 @@ export const studentNavigation: NavGroup[] = [
   {
     label: "Trabajo guiado",
     items: [
-      { id: "practices", label: "Prácticas guiadas", view: "practices", icon: FlaskConical },
-      { id: "evaluations", label: "Mini evaluaciones", view: "evaluations", icon: ClipboardCheck },
-      { id: "student-report", label: "Mi reporte", view: "student-report", icon: BarChart3 },
-      { id: "evidence", label: "Evidencias", view: "evidence", icon: BookOpen }
+      { id: "practices", label: "Prácticas guiadas", view: "practices", icon: FlaskConical }
+
+      //{ id: "evaluations", label: "Mini evaluaciones", view: "evaluations", icon: ClipboardCheck },
+      //{ id: "student-report", label: "Mi reporte", view: "student-report", icon: BarChart3 },
+      //{ id: "evidence", label: "Evidencias", view: "evidence", icon: BookOpen }
     ]
   }
 ];
@@ -62,7 +63,7 @@ export const teacherNavigation: NavGroup[] = [
   {
     items: [
       { id: "teacher-home", label: "Inicio docente", view: "home", icon: GraduationCap },
-      { id: "teacher-presentations", label: "Presentaciones", view: "presentations", icon: Presentation },
+      //{ id: "teacher-presentations", label: "Presentaciones", view: "presentations", icon: Presentation },
       { id: "teacher-pinout", label: "Pinout explicativo", view: "pinout", icon: Map },
       { id: "teacher-signals", label: "Comparar señales", view: "signals", module: null, icon: MonitorPlay }
     ]
@@ -71,7 +72,7 @@ export const teacherNavigation: NavGroup[] = [
     label: "Presentar módulo",
     items: [
       { id: "teacher-signals-s1", label: "Señales · S1", view: "signals", module: "signals", level: "S1", icon: Radio },
-      { id: "teacher-signals-s2", label: "Señales · S2", view: "signals", module: "signals", level: "S2", icon: Radio },
+      //{ id: "teacher-signals-s2", label: "Señales · S2", view: "signals", module: "signals", level: "S2", icon: Radio },
       { id: "teacher-gpio", label: "GPIO", view: "module", module: "gpio", icon: CircuitBoard },
       { id: "teacher-adc", label: "ADC", view: "module", module: "adc", icon: SlidersHorizontal },
       { id: "teacher-pwm", label: "PWM", view: "module", module: "pwm", icon: Layers3 }

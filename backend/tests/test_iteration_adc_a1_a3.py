@@ -118,7 +118,7 @@ class AdcTutorContextTests(unittest.TestCase):
 
 
 class AdcTutorFallbackTests(unittest.IsolatedAsyncioTestCase):
-    async def test_missing_ollama_keeps_level_specific_a2_response_available(self) -> None:
+    async def test_missing_local_model_keeps_level_specific_a2_response_available(self) -> None:
         request = TutorRequest(
             message="¿Cómo represento esta entrada?",
             context=TutorContext(
@@ -134,9 +134,9 @@ class AdcTutorFallbackTests(unittest.IsolatedAsyncioTestCase):
         )
 
         unavailable_model = AsyncMock(return_value=None)
-        test_settings = SimpleNamespace(use_llm=True, max_response_words=180)
+        test_settings = SimpleNamespace(llm_enabled=True, max_response_words=180, llm_provider="llamacpp")
         with (
-            patch("app.services.tutor.tutor_orchestrator.ollama_client.chat", unavailable_model),
+            patch("app.services.tutor.tutor_orchestrator.llama_cpp_client.chat", unavailable_model),
             patch("app.services.tutor.tutor_orchestrator.settings", test_settings),
             patch("app.services.tutor.tutor_orchestrator.evidence_service.log_evidence"),
         ):

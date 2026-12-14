@@ -1,0 +1,26 @@
+ESTRATEGIA ESP-IDF 5.4.4 DE LA DISTRIBUCIÓN FINAL
+================================================
+
+El kit final NO ejecuta el instalador legacy de ESP-IDF en la PC destino.
+Tampoco ejecuta operaciones de reparación Git ni pip con índices remotos.
+
+El script scripts\build_offline_windows.ps1 toma una instalación local íntegra
+de C:\Espressif, exige exactamente ESP-IDF 5.4.4 y verifica:
+
+- idf.py --version con PIP_NO_INDEX=1;
+- git fsck --full --strict del framework;
+- revisión de todos los submódulos;
+- git fsck local de todos los submódulos.
+
+Después copia la imagen completa al payload y SHA256SUMS.txt protege cada
+archivo. El bootstrapper copia primero el payload desde USB al staging local,
+vuelve a verificar todos los hashes y despliega la imagen a C:\Espressif de
+forma transaccional.
+
+Las comprobaciones Git anteriores se ejecutan únicamente en la máquina de
+construcción. En la PC destino se validan framework, Python portable,
+herramientas, versión 5.4.4, target esp32 y un build mínimo offline, sin
+depender de la metadata .git.
+
+Si C:\Espressif ya existe y no supera la validación, la instalación aborta. No
+intenta corregirla ni conectarse a repositorios remotos.

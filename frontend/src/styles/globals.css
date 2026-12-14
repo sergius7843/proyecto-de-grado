@@ -278,6 +278,100 @@ button:focus-visible,
   stroke: #fef3c7;
 }
 
+.potentiometer-pointer,
+.adc-input-level,
+.adc-level-cell,
+.virtual-led {
+  transition:
+    transform 220ms ease,
+    width 220ms ease,
+    height 220ms ease,
+    background-color 220ms ease,
+    opacity 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.pwm-wave-trace {
+  stroke-dasharray: 34 900;
+  animation: pwm-wave-flow 2.4s linear infinite;
+}
+
+.pedagogical-flow-arrow {
+  animation: pedagogical-arrow-pulse 1.5s ease-in-out infinite;
+}
+
+.digital-alternation > span {
+  animation: digital-state-pulse 1.9s ease-in-out infinite;
+}
+
+.signal-chain-stage {
+  animation: signal-chain-propagation 2.4s ease-in-out infinite;
+}
+
+@keyframes pwm-wave-flow {
+  to {
+    stroke-dashoffset: -934;
+  }
+}
+
+@keyframes pedagogical-arrow-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateX(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(3px);
+  }
+}
+
+@keyframes digital-state-pulse {
+  0%,
+  35%,
+  100% {
+    opacity: 0.45;
+  }
+  12%,
+  24% {
+    opacity: 1;
+  }
+}
+
+@keyframes signal-chain-propagation {
+  0%,
+  55%,
+  100% {
+    filter: saturate(0.72);
+    transform: translateY(0);
+  }
+  12%,
+  28% {
+    filter: saturate(1.35);
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .potentiometer-pointer,
+  .adc-input-level,
+  .adc-level-cell,
+  .virtual-led {
+    transition: none;
+  }
+
+  .pwm-wave-trace,
+  .pedagogical-flow-arrow,
+  .digital-alternation > span,
+  .signal-chain-stage {
+    animation: none;
+  }
+
+  .pwm-wave-trace {
+    stroke-dasharray: none;
+  }
+}
+
 @media (max-width: 1100px) {
   .app-shell-grid {
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);

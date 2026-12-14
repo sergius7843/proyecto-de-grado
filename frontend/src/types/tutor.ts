@@ -2,10 +2,22 @@ import type { CodeTraceItem, GeneratedFile, ValidationIssue } from "./practice";
 import type { AppMode, LevelId, ModuleId } from "./session";
 
 export type TutorContext = {
+  context_id: string;
+  context_version: number;
+  captured_at: string;
   mode: AppMode;
   active_module?: ModuleId | null;
   active_level?: LevelId;
   active_practice_id?: string;
+  practice_session_id?: string;
+  artifact_scope?: {
+    module: ModuleId;
+    level: string;
+    practice_id: string;
+    practice_session_id: string;
+  };
+  practice_tutor_hints?: string[];
+  practice_related_concepts?: string[];
   selected_pin?: number;
   selected_parameters?: Record<string, unknown>;
   validation_status?: "valid" | "warning" | "error";
@@ -47,12 +59,22 @@ export type TutorContext = {
 export type TutorResponse = {
   answer: string;
   intent: string;
-  source: "rule" | "graph" | "tree" | "hybrid_rule_graph_llm" | "fallback";
+  source: "rule" | "retrieval" | "code_trace" | "fallback";
   related_concepts: string[];
   suggested_actions: string[];
   used_llm: boolean;
   limitations?: string[];
+  provider: string;
+  rule_id?: string | null;
+  retrieved_sources: string[];
+  context_id?: string | null;
+  request_id?: string | null;
+  guard_status: string;
+  decision_type: string;
+  fallback_used: boolean;
 };
+
+export type TutorHistoryTurn = { user: string; assistant: string };
 
 export type TutorHealth = {
   status: "ok" | "degraded";
@@ -60,6 +82,10 @@ export type TutorHealth = {
   base_url: string;
   model: string;
   model_available: boolean;
+  available: boolean;
+  fallback_available: boolean;
+  state: string;
+  detail?: string | null;
   llm_enabled: boolean;
   fallback?: string | null;
 };

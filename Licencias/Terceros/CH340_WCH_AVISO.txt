@@ -1,0 +1,18 @@
+DRIVER CH340/CH341 - AVISO DE REDISTRIBUCIÓN
+===========================================
+
+Proveedor identificado por los binarios y el INF:
+Nanjing Qinheng Microelectronics Co., Ltd. (WCH).
+
+Hardware objetivo del proyecto:
+VID 1A86 / PID 7523.
+
+Origen del paquete incluido:
+recursos instalados por esp-idf-tools-setup-offline-5.4.4.exe, firmado por
+Espressif Systems (Shanghai) Co., Ltd.
+
+El paquete local conserva sus archivos de catálogo, INF, SYS, DLL y firmas.
+No se encontró un texto de licencia separado dentro del paquete recibido. Este
+aviso no concede derechos adicionales ni reemplaza las condiciones del
+fabricante. No se incluyen ni instalan automáticamente FTDI, Silicon Labs u
+otros drivers.

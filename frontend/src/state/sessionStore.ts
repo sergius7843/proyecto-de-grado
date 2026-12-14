@@ -2,10 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { calculateOverallProgress, getFirstLevelId, getNextLevelId } from "../content/instructionalPath";
 import type { CodeTraceItem, GeneratedFile, PracticeValidationResult } from "../types/practice";
 import type { AdcLearningState, AppMode, AppView, GpioLearningState, LevelId, ModuleId, Peripheral, PinFilter, PwmLearningState, SessionState } from "../types/session";
+import { emptyPracticeSession, expirePracticeForNavigation, newTutorId } from "./tutorLifecycle";
 
 const STORAGE_KEY = "esp32-lab-tutor-session";
 
 const defaultSession: SessionState = {
+  sessionId: newTutorId("session"),
+  contextVersion: 1,
   mode: null,
   view: "home",
   activeModule: "signals",
@@ -54,9 +57,7 @@ const defaultSession: SessionState = {
     pwmPinId: "gpio18",
     adcPinId: "gpio34"
   },
-  practiceSession: {
-    selectedPracticeParameters: {}
-  }
+  practiceSession: emptyPracticeSession()
 };
 
 function ensureLevelUnlocked(levels: LevelId[], level: LevelId) {
@@ -158,6 +159,8 @@ function readSession(): SessionState {
     const merged: SessionState = {
       ...defaultSession,
       ...stored,
+      sessionId: stored.sessionId ?? newTutorId("session"),
+      contextVersion: stored.contextVersion ?? 1,
       activeLevel: activeLevel ?? defaultSession.activeLevel,
       unlockedLevels: {
         ...defaultSession.unlockedLevels,
@@ -213,62 +216,78 @@ export function useSessionStore() {
       selectMode(mode: AppMode) {
         setSession((current) => ({
           ...current,
+          contextVersion: current.contextVersion + 1,
           mode,
           view: "home",
           activeModule: mode === "student" ? "signals" : null,
           activeLevel: mode === "student" ? "S1" : "I",
-          pinFilter: "gpio"
+          pinFilter: "gpio",
+          practiceSession: emptyPracticeSession()
         }));
       },
       changeView(view: AppView, activeModule?: ModuleId | null) {
-        setSession((current) => ({
-          ...current,
-          view,
-          activeModule: activeModule === undefined ? current.activeModule : activeModule,
-          activeLevel:
-            activeModule !== undefined && activeModule !== null && activeModule !== current.activeModule
-              ? getFirstLevelId(activeModule) ?? current.activeLevel
-              : current.activeLevel,
-          pinFilter: activeModule && activeModule !== "signals" ? activeModule : current.pinFilter
-        }));
+        setSession((current) => {
+          const nextModule = activeModule === undefined ? current.activeModule : activeModule;
+          const nextLevel = activeModule !== undefined && activeModule !== null && activeModule !== current.activeModule
+            ? getFirstLevelId(activeModule) ?? current.activeLevel
+            : current.activeLevel;
+          return {
+            ...current,
+            contextVersion: current.contextVersion + 1,
+            view,
+            activeModule: nextModule,
+            activeLevel: nextLevel,
+            pinFilter: activeModule && activeModule !== "signals" ? activeModule : current.pinFilter,
+            practiceSession: expirePracticeForNavigation(current.practiceSession, nextModule, nextLevel, view)
+          };
+        });
       },
       selectLevel(moduleId: ModuleId, levelId: LevelId, view?: AppView) {
-        setSession((current) => ({
-          ...current,
-          view: view ?? (moduleId === "signals" ? "signals" : "module"),
-          activeModule: moduleId,
-          activeLevel: levelId,
-          pinFilter: moduleId === "signals" ? current.pinFilter : moduleId
-        }));
+        setSession((current) => {
+          const nextView = view ?? (moduleId === "signals" ? "signals" : "module");
+          return {
+            ...current,
+            contextVersion: current.contextVersion + 1,
+            view: nextView,
+            activeModule: moduleId,
+            activeLevel: levelId,
+            pinFilter: moduleId === "signals" ? current.pinFilter : moduleId,
+            practiceSession: expirePracticeForNavigation(current.practiceSession, moduleId, levelId, nextView)
+          };
+        });
       },
       selectPin(pinId: string) {
-        setSession((current) => ({ ...current, selectedPinId: pinId }));
+        setSession((current) => ({ ...current, contextVersion: current.contextVersion + 1, selectedPinId: pinId }));
       },
       selectPractice(practiceId: string, initialParameters: Record<string, unknown> = {}) {
         const activeModule = moduleFromPracticeId(practiceId);
-        setSession((current) => ({
-          ...current,
-          view: "practice-configurator",
-          activeModule: activeModule ?? current.activeModule,
-          activeLevel: activeModule
+        setSession((current) => {
+          const nextLevel = activeModule
             ? current.view === "module" && activeModule === current.activeModule
               ? current.activeLevel
               : levelFromPracticeId(practiceId)
-            : current.activeLevel,
-          pinFilter: activeModule ?? current.pinFilter,
-          practiceSession: {
-            selectedPracticeId: practiceId,
-            selectedPracticeParameters: initialParameters,
-            validationResult: undefined,
-            generatedFiles: undefined,
-            codeTrace: undefined,
-            lastGeneratedAt: undefined
-          }
-        }));
+            : current.activeLevel;
+          return {
+            ...current,
+            contextVersion: current.contextVersion + 1,
+            view: "practice-configurator",
+            activeModule: activeModule ?? current.activeModule,
+            activeLevel: nextLevel,
+            pinFilter: activeModule ?? current.pinFilter,
+            practiceSession: {
+              selectedPracticeId: practiceId,
+              practiceSessionId: newTutorId("practice"),
+              module: activeModule ?? undefined,
+              level: nextLevel,
+              selectedPracticeParameters: initialParameters
+            }
+          };
+        });
       },
       updatePracticeParameter(key: string, value: unknown) {
         setSession((current) => ({
           ...current,
+          contextVersion: current.contextVersion + 1,
           practiceSession: {
             ...current.practiceSession,
             selectedPracticeParameters: {
@@ -285,6 +304,7 @@ export function useSessionStore() {
       setPracticeValidation(validationResult: PracticeValidationResult) {
         setSession((current) => ({
           ...current,
+          contextVersion: current.contextVersion + 1,
           practiceSession: {
             ...current.practiceSession,
             validationResult
@@ -294,6 +314,7 @@ export function useSessionStore() {
       setGeneratedCode(files: GeneratedFile[], trace: CodeTraceItem[], validationResult: PracticeValidationResult) {
         setSession((current) => ({
           ...current,
+          contextVersion: current.contextVersion + 1,
           practiceSession: {
             ...current.practiceSession,
             validationResult,
@@ -306,10 +327,9 @@ export function useSessionStore() {
       clearPracticeSession() {
         setSession((current) => ({
           ...current,
+          contextVersion: current.contextVersion + 1,
           view: "practices",
-          practiceSession: {
-            selectedPracticeParameters: {}
-          }
+          practiceSession: emptyPracticeSession()
         }));
       },
       setPinFilter(pinFilter: PinFilter) {
@@ -318,6 +338,7 @@ export function useSessionStore() {
       updateGpioLearning(updates: Partial<GpioLearningState>) {
         setSession((current) => ({
           ...current,
+          contextVersion: current.contextVersion + 1,
           gpioLearning: {
             ...current.gpioLearning,
             ...updates
@@ -327,6 +348,7 @@ export function useSessionStore() {
       updateAdcLearning(updates: Partial<AdcLearningState>) {
         setSession((current) => ({
           ...current,
+          contextVersion: current.contextVersion + 1,
           adcLearning: {
             ...current.adcLearning,
             ...updates
@@ -336,6 +358,7 @@ export function useSessionStore() {
       updatePwmLearning(updates: Partial<PwmLearningState>) {
         setSession((current) => ({
           ...current,
+          contextVersion: current.contextVersion + 1,
           pwmLearning: {
             ...current.pwmLearning,
             ...updates

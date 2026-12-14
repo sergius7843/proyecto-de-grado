@@ -100,6 +100,8 @@ export type Esp32Pin = {
 };
 
 export type SessionState = {
+  sessionId: string;
+  contextVersion: number;
   mode: AppMode | null;
   view: AppView;
   activeModule: ModuleId | null;

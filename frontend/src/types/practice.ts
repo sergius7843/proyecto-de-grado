@@ -79,6 +79,9 @@ export type CodePreviewResponse = {
 
 export type PracticeSessionState = {
   selectedPracticeId?: string;
+  practiceSessionId?: string;
+  module?: Peripheral;
+  level?: string;
   selectedPracticeParameters: Record<string, unknown>;
   validationResult?: PracticeValidationResult;
   generatedFiles?: GeneratedFile[];

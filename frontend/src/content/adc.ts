@@ -9,11 +9,11 @@ export const adcModule: InstructionalModule = {
     {
       id: "A1",
       title: "De una señal analógica a un valor digital",
-      shortTitle: "Conversión analógico-digital",
-      observableObjective: "Interpretar cómo una variación en una señal analógica de entrada produce una variación en el valor digital obtenido mediante el ADC.",
+      shortTitle: "Potenciómetro y lectura",
+      observableObjective: "Interpretar cómo una variación en una entrada física produce una variación en el número obtenido por el ESP32.",
       bloom: ["comprender", "aplicar", "interpretar"],
       currentConcept: "analog_to_digital_conversion",
-      openingQuestion: "Si aumenta la señal de entrada, ¿qué esperas que ocurra con la lectura ADC?",
+      openingQuestion: "¿Qué cambios puedes observar en el ESP32 cuando giras un potenciómetro?",
       essentialConcepts: [
         {
           title: "Del mundo físico al programa",
@@ -42,55 +42,45 @@ export const adcModule: InstructionalModule = {
       physicalPractice: { required: false, practiceId: "adc_potentiometer_read_basic" },
       activities: [
         {
-          id: "A1-A1",
-          type: "sequence_order",
-          title: "Ordena la conversión",
-          prompt: "Ordena el recorrido desde el componente físico hasta el dato que recibe el programa.",
-          items: [
-            { id: "raw", label: "Valor digital" },
-            { id: "pot", label: "Potenciómetro / señal analógica" },
-            { id: "adc", label: "ADC" }
-          ],
-          correctOrder: ["pot", "adc", "raw"],
-          feedbackCorrect: "Correcto: la señal del potenciómetro llega al ADC y se obtiene una representación digital.",
-          feedbackIncorrect: "Comienza por el componente físico y termina en el número que puede procesar el programa.",
-          misconceptionId: "A1-M3"
+          id: "A1-A1", type: "matching", title: "Reconoce señal y representación", prompt: "Relaciona cada dato con lo que realmente describe.",
+          pairs: [{ id: "physical", label: "Nivel eléctrico en el pin", correctOptionId: "signal" }, { id: "raw", label: "Lectura raw 2435", correctOptionId: "number" }],
+          options: [{ id: "signal", label: "Señal física" }, { id: "number", label: "Representación digital" }],
+          feedbackCorrect: "Correcto: el nivel está físicamente en el pin y el entero es la representación que obtiene el programa.", feedbackIncorrect: "Distingue aquello que existe en el circuito del número que procesa el software.", misconceptionId: "A1-M1"
         },
         {
-          id: "A1-A2", type: "single_choice", title: "Predice el cambio", prompt: "Si la señal de entrada aumenta, ¿qué ocurre normalmente con la lectura ADC?",
-          options: [{ id: "increase", label: "Aumenta" }, { id: "decrease", label: "Disminuye" }, { id: "same", label: "Permanece igual" }], correctOptionId: "increase",
-          feedbackCorrect: "Bien: al aumentar la entrada, la lectura normalmente aumenta.", feedbackIncorrect: "Compara la dirección del cambio en la barra de entrada y en la lectura.", misconceptionId: "A1-M3"
+          id: "A1-A2", type: "single_choice", title: "Interpreta un cambio observado", prompt: "La lectura pasa de 300 a 3500 al girar el potenciómetro hacia una entrada mayor. ¿Qué puedes concluir?",
+          options: [{ id: "related", label: "La representación digital aumentó junto con la entrada" }, { id: "volts", label: "La entrada ahora tiene exactamente 3500 voltios" }, { id: "unrelated", label: "El número no guarda relación con la entrada" }], correctOptionId: "related",
+          feedbackCorrect: "Bien: ambas variaciones tienen la misma dirección, sin afirmar una equivalencia directa en voltios.", feedbackIncorrect: "Compara la dirección del cambio y evita interpretar el entero raw como voltios.", misconceptionId: "A1-M1"
         },
         {
-          id: "A1-A3", type: "matching", title: "Señal y representación", prompt: "Distingue la magnitud física de la representación digital sin asumir una calibración exacta.",
-          pairs: [{ id: "voltage", label: "1.8 V aproximados", correctOptionId: "physical" }, { id: "raw", label: "Lectura raw 2435", correctOptionId: "digital" }],
-          options: [{ id: "physical", label: "Magnitud física" }, { id: "digital", label: "Representación digital" }],
-          feedbackCorrect: "Correcto: los voltios describen la magnitud; la lectura raw es una representación digital.", feedbackIncorrect: "Observa la unidad: V corresponde a la magnitud física y el entero a la lectura digital.", misconceptionId: "A1-M1"
+          id: "A1-A3", type: "sequence_order", title: "Relaciona el recorrido", prompt: "Ordena el proceso desde el fenómeno físico hasta el dato del programa.",
+          items: [{ id: "raw", label: "Representación digital" }, { id: "pot", label: "Señal física del potenciómetro" }, { id: "adc", label: "Conversión mediante ADC" }],
+          correctOrder: ["pot", "adc", "raw"], feedbackCorrect: "Correcto: señal física → ADC → representación digital.", feedbackIncorrect: "Empieza por el circuito físico y termina en el número que usa el programa.", misconceptionId: "A1-M3"
         },
         {
-          id: "A1-A4", type: "controlled_correction", title: "Detecta el error conceptual", prompt: "Selecciona la explicación correcta.",
-          statement: "El ADC almacena directamente una señal analógica dentro del programa.",
+          id: "A1-A4", type: "controlled_correction", title: "Corrige una lectura imposible", prompt: "Selecciona la explicación correcta.",
+          statement: "Una lectura raw de 4095 significa que el ESP32 está leyendo 4095 voltios.",
           options: [
-            { id: "conversion", label: "Es incorrecto: el ADC convierte la señal en una representación digital." },
-            { id: "direct", label: "Es correcto: el programa guarda físicamente la señal analógica." },
-            { id: "binary", label: "Es incorrecto porque toda señal analógica se convierte únicamente en HIGH o LOW." }
-          ], correctOptionId: "conversion", feedbackCorrect: "Exacto: el programa recibe la representación producida por la conversión.", feedbackIncorrect: "Diferencia la señal física del dato que puede almacenar el programa.", misconceptionId: "A1-M3"
+            { id: "representation", label: "Es incorrecto: 4095 es un valor digital de la escala, no una cantidad de voltios." },
+            { id: "voltage", label: "Es correcto: toda lectura raw se expresa directamente en voltios." },
+            { id: "binary", label: "Es incorrecto porque el ADC solo puede devolver LOW o HIGH." }
+          ], correctOptionId: "representation", feedbackCorrect: "Exacto: raw y voltios no son la misma magnitud.", feedbackIncorrect: "Revisa qué representa el número y qué unidad tendría una señal física.", misconceptionId: "A1-M1"
         },
         {
-          id: "A1-A5", type: "slider_target", title: "Busca una zona media", prompt: "Coloca la entrada cerca de la mitad de su recorrido.",
-          min: 0, max: 100, step: 5, targetMin: 45, targetMax: 55, unit: "%",
-          feedbackCorrect: "La entrada quedó aproximadamente en la mitad y la lectura se ubicaría en una zona media de la escala usada.", feedbackIncorrect: "Acerca el control a 50 %. No necesitas obtener un valor único exacto.", misconceptionId: "A1-M2"
+          id: "A1-A5", type: "single_choice", title: "Diagnostica una lectura fija", prompt: "El potenciómetro gira físicamente, pero la lectura permanece casi fija. ¿Qué revisarías primero?",
+          options: [{ id: "input-path", label: "La conexión del potenciómetro y la entrada usada por el ADC" }, { id: "pwm", label: "La frecuencia de una salida PWM que no participa" }, { id: "label", label: "El texto del botón de la interfaz" }], correctOptionId: "input-path",
+          feedbackCorrect: "Correcto: si el fenómeno cambia pero la lectura no, conviene revisar el recorrido de entrada y su conexión.", feedbackIncorrect: "Sigue la cadena desde el componente físico hasta la entrada de medición.", misconceptionId: "A1-M3"
         }
       ]
     },
     {
       id: "A2",
-      title: "Resolución: cuántos niveles puede representar el ADC",
-      shortTitle: "Resolución y representación",
-      observableObjective: "Relacionar la resolución del ADC con la cantidad de niveles digitales disponibles e interpretar cómo cambia la representación numérica de una misma señal.",
+      title: "Una misma entrada con pocos o muchos niveles",
+      shortTitle: "Pocos y muchos niveles",
+      observableObjective: "Comparar escalas con pocas y muchas divisiones e interpretar cómo cambia la representación numérica de una misma entrada.",
       bloom: ["comprender", "aplicar", "interpretar"],
       currentConcept: "adc_resolution",
-      openingQuestion: "¿Qué cambia al representar la misma entrada con 9 bits o con 12 bits?",
+      openingQuestion: "¿Qué cambia cuando una escala tiene pocas divisiones y otra tiene muchas?",
       essentialConcepts: [
         {
           title: "Bits y niveles",
@@ -120,31 +110,29 @@ export const adcModule: InstructionalModule = {
       physicalPractice: { required: false, practiceId: "adc_potentiometer_read_basic" },
       activities: [
         {
-          id: "A2-A1", type: "single_choice", title: "Rango de 10 bits", prompt: "¿Cuál es el rango digital de una resolución de 10 bits?",
-          options: [{ id: "1023", label: "0–1023" }, { id: "1024", label: "0–1024" }, { id: "4095", label: "0–4095" }], correctOptionId: "1023",
-          feedbackCorrect: "Correcto: 2¹⁰ son 1024 niveles, numerados de 0 a 1023.", feedbackIncorrect: "Calcula 2¹⁰ niveles y recuerda que la numeración comienza en cero.", misconceptionId: "A2-M4"
+          id: "A2-A1", type: "matching", title: "Reconoce pocas y muchas divisiones", prompt: "Relaciona cada escala visual con su capacidad de representación.",
+          pairs: [{ id: "few", label: "Escala con 4 divisiones", correctOptionId: "coarse" }, { id: "many", label: "Escala con 16 divisiones", correctOptionId: "fine" }],
+          options: [{ id: "coarse", label: "Menos posiciones disponibles" }, { id: "fine", label: "Más posiciones disponibles" }], feedbackCorrect: "Correcto: más divisiones ofrecen más niveles para representar el mismo recorrido.", feedbackIncorrect: "Compara la cantidad de posiciones posibles en cada escala.", misconceptionId: "A2-M2"
         },
         {
-          id: "A2-A2", type: "single_choice", title: "Compara resoluciones", prompt: "¿Cuál configuración dispone de más niveles digitales?",
-          options: [{ id: "12", label: "12 bits" }, { id: "9", label: "9 bits" }, { id: "same", label: "Ambas tienen los mismos niveles" }], correctOptionId: "12",
-          feedbackCorrect: "Doce bits ofrecen más niveles que nueve bits.", feedbackIncorrect: "Compara 2¹² con 2⁹.", misconceptionId: "A2-M2"
+          id: "A2-A2", type: "binary_prediction", title: "Predice antes de cambiar la escala", prompt: "Mantienes la misma entrada y cambias de 10 a 12 bits. ¿Esperas obtener exactamente el mismo número raw?",
+          expectedAnswer: "no", feedbackCorrect: "Correcto: la entrada física se conserva, pero cambia la escala numérica que la representa.", feedbackIncorrect: "La posición relativa puede mantenerse aunque el máximo digital cambie.", misconceptionId: "A2-M3"
         },
         {
-          id: "A2-A3", type: "single_choice", title: "Misma entrada, otro número", prompt: "La entrada permanece al 50 %, pero cambia de 9 a 12 bits. ¿Por qué cambia la lectura?",
+          id: "A2-A3", type: "single_choice", title: "Interpreta la misma entrada", prompt: "La entrada permanece al 50 %, pero cambia de 9 a 12 bits. ¿Por qué cambia la lectura raw?",
           options: [{ id: "scale", label: "Porque cambia la escala digital usada para representarla" }, { id: "voltage", label: "Porque el potenciómetro produce más voltaje" }, { id: "sensor", label: "Porque se reemplazó el sensor" }], correctOptionId: "scale",
           feedbackCorrect: "Bien: cambió la escala digital, no la entrada física.", feedbackIncorrect: "Observa que la posición relativa del potenciómetro se mantuvo.", misconceptionId: "A2-M3"
         },
         {
-          id: "A2-A4", type: "controlled_correction", title: "Resolución y voltaje", prompt: "Selecciona la corrección adecuada.",
-          statement: "Aumentar de 10 a 12 bits hace que el potenciómetro produzca más voltaje.",
-          options: [{ id: "levels", label: "Es incorrecto: aumentan los niveles digitales disponibles, no el voltaje del potenciómetro." }, { id: "true", label: "Es correcto: cada bit agrega voltaje a la entrada." }, { id: "zero", label: "Es incorrecto porque 12 bits siempre producen 0 V." }],
-          correctOptionId: "levels", feedbackCorrect: "Correcto: resolución y voltaje son propiedades diferentes.", feedbackIncorrect: "Compara qué controla el potenciómetro y qué configura el ADC.", misconceptionId: "A2-M1"
+          id: "A2-A4", type: "matching", title: "Aplica bits y rango", prompt: "Relaciona cada resolución con el rango digital correspondiente.",
+          pairs: [{ id: "9", label: "9 bits", correctOptionId: "511" }, { id: "10", label: "10 bits", correctOptionId: "1023" }, { id: "12", label: "12 bits", correctOptionId: "4095" }],
+          options: [{ id: "511", label: "0–511" }, { id: "1023", label: "0–1023" }, { id: "4095", label: "0–4095" }], feedbackCorrect: "Correcto: el máximo de cada escala es 2ⁿ−1.", feedbackIncorrect: "Calcula 2ⁿ niveles y recuerda que la numeración comienza en cero.", misconceptionId: "A2-M4"
         },
         {
-          id: "A2-A5", type: "matching", title: "Relaciona bits y rango", prompt: "Asocia cada resolución con su rango digital.",
-          pairs: [{ id: "9", label: "9 bits", correctOptionId: "511" }, { id: "10", label: "10 bits", correctOptionId: "1023" }, { id: "12", label: "12 bits", correctOptionId: "4095" }],
-          options: [{ id: "511", label: "0–511" }, { id: "1023", label: "0–1023" }, { id: "4095", label: "0–4095" }],
-          feedbackCorrect: "Correcto: cada máximo corresponde a 2ⁿ−1.", feedbackIncorrect: "Calcula la cantidad de niveles y resta uno para obtener el máximo.", misconceptionId: "A2-M4"
+          id: "A2-A5", type: "controlled_correction", title: "Diagnostica una conclusión equivocada", prompt: "Selecciona la corrección adecuada.",
+          statement: "La lectura raw aumentó al pasar de 10 a 12 bits; por tanto, el potenciómetro produjo más voltaje.",
+          options: [{ id: "scale", label: "Es incorrecto: cambió la escala digital; la entrada puede seguir exactamente en la misma posición." }, { id: "true", label: "Es correcto: cada bit agrega voltaje al potenciómetro." }, { id: "frequency", label: "Es incorrecto porque los bits solo cambian la frecuencia." }],
+          correctOptionId: "scale", feedbackCorrect: "Correcto: el número cambió por la representación, no porque aumentara la señal física.", feedbackIncorrect: "Separa la magnitud de entrada de la escala usada para expresarla.", misconceptionId: "A2-M1"
         }
       ]
     },
@@ -189,19 +177,18 @@ export const adcModule: InstructionalModule = {
           feedbackCorrect: "El pin seleccionado pertenece a ADC1 y puede utilizarse en la práctica formal.", feedbackIncorrect: "Busca un GPIO cuya unidad sea ADC1; ADC2 no forma parte de esta práctica.", misconceptionId: "A3-M4"
         },
         {
-          id: "A3-A2", type: "single_choice", title: "Capacidad ADC", prompt: "GPIO23 no aparece con capacidad ADC en el catálogo. ¿Sirve para esta lectura analógica?",
-          options: [{ id: "no", label: "No, debe elegirse un GPIO asociado a ADC1" }, { id: "yes", label: "Sí, cualquier GPIO puede medir una señal analógica" }], correctOptionId: "no",
-          feedbackCorrect: "Correcto: la lectura analógica requiere capacidad ADC1.", feedbackIncorrect: "La función GPIO general no implica automáticamente capacidad ADC.", misconceptionId: "A3-M1"
+          id: "A3-A2", type: "matching", title: "Interpreta GPIO y canal", prompt: "Relaciona cada identificador de GPIO34 → ADC1_CHANNEL_6 con su función.",
+          pairs: [{ id: "gpio", label: "GPIO34", correctOptionId: "physical" }, { id: "channel", label: "ADC1_CHANNEL_6", correctOptionId: "internal" }],
+          options: [{ id: "physical", label: "Pin físico/lógico de la placa" }, { id: "internal", label: "Canal interno del convertidor" }], feedbackCorrect: "Correcto: el catálogo relaciona dos identificadores con funciones distintas.", feedbackIncorrect: "Uno nombra el GPIO de la placa y el otro la entrada interna de ADC1.", misconceptionId: "A3-M2"
         },
         {
-          id: "A3-A3", type: "single_choice", title: "GPIO y canal", prompt: "En GPIO34 → ADC1_CHANNEL_6, ¿ambos identificadores representan lo mismo?",
-          options: [{ id: "no", label: "No: uno identifica el GPIO y el otro el canal interno ADC1" }, { id: "yes", label: "Sí: GPIO34 también es el canal 34" }], correctOptionId: "no",
-          feedbackCorrect: "Bien: el catálogo relaciona dos identificadores diferentes.", feedbackIncorrect: "Compara el número físico/lógico del pin con el canal interno del convertidor.", misconceptionId: "A3-M2"
+          id: "A3-A3", type: "single_choice", title: "Aplica la dirección del pin", prompt: "GPIO34 es solo entrada. ¿Eso impide usarlo para leer un potenciómetro?",
+          options: [{ id: "no", label: "No; para medir se necesita una entrada y GPIO34 dispone de ADC1" }, { id: "yes", label: "Sí; toda medición requiere que el mismo pin también sea salida" }], correctOptionId: "no",
+          feedbackCorrect: "Correcto: ser solo entrada es compatible con recibir una señal para medirla.", feedbackIncorrect: "Piensa en la dirección de la información: el ESP32 recibe la señal.", misconceptionId: "A3-M3"
         },
         {
-          id: "A3-A4", type: "single_choice", title: "Pin solo entrada", prompt: "GPIO34 es solo entrada. ¿Eso impide usarlo para leer un potenciómetro?",
-          options: [{ id: "no", label: "No; para ADC se requiere una entrada y GPIO34 dispone de ADC1" }, { id: "yes", label: "Sí; solo pueden medir los pines que también sean salida" }], correctOptionId: "no",
-          feedbackCorrect: "Correcto: ser solo entrada no impide una medición ADC.", feedbackIncorrect: "Piensa en la dirección de la información: el ESP32 recibe la señal.", misconceptionId: "A3-M3"
+          id: "A3-A4", type: "controlled_correction", title: "Reconoce el alcance de ADC2", prompt: "Selecciona la interpretación correcta.", statement: "Un pin ADC2 debe poder seleccionarse porque también tiene capacidad analógica.",
+          options: [{ id: "scope", label: "No en estas prácticas: el pin existe, pero el alcance formal está limitado a ADC1." }, { id: "same", label: "Sí: ADC1 y ADC2 se aceptan siempre sin restricciones." }, { id: "none", label: "No: ADC2 no existe físicamente en el ESP32." }], correctOptionId: "scope", feedbackCorrect: "Correcto: el catálogo muestra la capacidad real y la práctica aplica su alcance ADC1.", feedbackIncorrect: "Distingue la capacidad real del pin de las reglas definidas para esta práctica.", misconceptionId: "A3-M4"
         },
         {
           id: "A3-A5", type: "single_choice", title: "Diagnostica la selección", prompt: "La validación indica que el pin no soporta ADC. ¿Qué debes revisar primero?",

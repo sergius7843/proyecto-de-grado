@@ -1,12 +1,12 @@
-from pathlib import Path
 from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.models.codegen_models import CodePreviewResponse, GeneratedFile
+from app.runtime_paths import templates_dir
 from app.services import code_trace_service, pin_catalog_service, practice_service, validation_engine
 
-TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "templates"
+TEMPLATES_DIR = templates_dir()
 
 environment = Environment(
     loader=FileSystemLoader(TEMPLATES_DIR),
@@ -26,7 +26,8 @@ def _template_context(parameters: dict[str, Any]) -> dict[str, Any]:
 
 
 def _render_file(template_id: str, template_name: str, output_path: str, language: str, context: dict[str, Any]) -> GeneratedFile:
-    template = environment.get_template(f"{template_id}/{template_name}")
+    template_path = f"{template_id}/{template_name}" if template_id else template_name
+    template = environment.get_template(template_path)
     return GeneratedFile(path=output_path, language=language, content=template.render(**context).strip() + "\n")
 
 
@@ -41,6 +42,13 @@ def preview_code(practice_id: str, parameters: dict[str, Any]) -> CodePreviewRes
     files = [
         _render_file(practice.template_id, "main.c.j2", "main/main.c", "c", context),
         _render_file(practice.template_id, "CMakeLists.txt.j2", "main/CMakeLists.txt", "cmake", context),
+        _render_file(
+            "",
+            "project.CMakeLists.txt.j2",
+            "CMakeLists.txt",
+            "cmake",
+            {"project_name": f"esp32_lab_{practice.id}"},
+        ),
     ]
     trace = code_trace_service.build_trace(practice, validation.normalized_parameters)
 

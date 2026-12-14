@@ -1,10 +1,11 @@
 import json
 import re
 from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
-DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+from app.runtime_paths import data_dir
+
+DATA_DIR = data_dir()
 
 
 @lru_cache

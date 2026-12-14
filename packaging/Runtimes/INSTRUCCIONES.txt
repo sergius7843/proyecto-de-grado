@@ -1,0 +1,16 @@
+Runtime confirmado para la distribución final
+==============================================
+
+llama.cpp b10950 importa MSVCP140.dll, VCRUNTIME140.dll y
+VCRUNTIME140_1.dll. Por ello el kit incluye únicamente:
+
+  VC_redist.x64.exe
+
+El archivo debe proceder del enlace oficial permanente de Microsoft:
+https://aka.ms/vc14/vc_redist.x64.exe
+
+El script de construcción exige firma Authenticode válida de Microsoft.
+El instalador final comprueba primero el registro de VC Runtime x64 y solo
+ejecuta este instalador local cuando el runtime falta.
+
+No se descarga ningún runtime en la PC destino.

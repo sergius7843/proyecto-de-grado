@@ -1,0 +1,14 @@
+MICROSOFT VISUAL C++ REDISTRIBUTABLE X64
+=======================================
+
+Archivo incluido en el payload: VC_redist.x64.exe
+Versión verificada al preparar esta distribución: 14.51.36247.0
+SHA-256 de la copia incorporada:
+843068991daaa1f73ad9f6239bce4d0f6a07a51f18c37ea2a867e9beca71295c
+
+El archivo fue obtenido del enlace oficial permanente de Microsoft y conserva
+una firma Authenticode válida de Microsoft Corporation. Sus condiciones de uso
+y redistribución son las de Microsoft, no la licencia propia de Entorno ESP32.
+
+Referencia:
+https://aka.ms/vc14/vc_redist.x64.exe
